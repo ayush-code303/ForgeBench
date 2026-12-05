@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ForgeBench — Feature Coding Task Factory (Harbor 0.25.x)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    [x-cloak] { display: none !important; }
+    pre { tab-size: 4; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased">
+  <div x-data="forgeBenchApp()" x-init="init()" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- Top Header -->
+    <header class="bg-slate-900 border border-slate-800 rounded-xl p-5 mb-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 shadow-lg">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-emerald-400 font-bold text-lg">
+          FB
+        </div>
+        <div>
+          <h1 class="text-xl font-bold tracking-tight text-white">
+            ForgeBench <span class="text-slate-400 font-normal text-sm ml-1">— Feature Coding Task Factory</span>
+          </h1>
+          <p class="text-xs text-slate-400">Innodata AI Hackathon Track 1 &bull; Harbor 0.25.x Exporter &bull; Mutation-Verified</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <span class="px-3 py-1.5 rounded-full text-xs font-medium bg-slate-800 border border-slate-700 text-slate-200">
+          Verified Tasks: <strong class="text-emerald-400" x-text="tasks.length">0</strong>
+        </span>
+        <span class="px-3 py-1.5 rounded-full text-xs font-medium bg-slate-800 border border-slate-700 text-slate-200">
+          Evaluations: <strong class="text-blue-400" x-text="leaderboard.total_evaluations || 0">0</strong>
+        </span>
+        <span class="px-3 py-1.5 rounded-full text-xs font-medium bg-slate-800 border border-slate-700 text-slate-300">
+          Repo: <code class="text-amber-300" x-text="health.repo_metadata ? health.repo_metadata.repo_name + ' (' + (health.repo_metadata.release_tag || health.repo_metadata.base_commit.slice(0,7)) + ')' : repoPath"></code>
+        </span>
+        <span
+          class="px-3 py-1.5 rounded-full text-xs font-medium border"
+          :class="health.gemini_api_configured ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300' : 'bg-rose-500/10 border-rose-500/40 text-rose-300'"
+          x-text="health.gemini_api_configured ? 'Gemini Key Ready' : 'Gemini Key Missing'"
+        ></span>
+        <a
+          href="/api/export"
+          class="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition flex items-center gap-1.5"
+        >
+          <span>Export Dataset JSON</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Primary Navigation Tabs -->
+    <nav class="flex gap-2 mb-6 border-b border-slate-800 pb-3">
+      <button
+        @click="switchTab('factory')"
+        :class="activeTab === 'factory' ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/50' : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-slate-200'"
+        class="px-4 py-2 rounded-lg border text-sm font-medium transition"
+      >
+        1. Live Feature Factory
+      </button>
+      <button
+        @click="switchTab('inspector')"
+        :class="activeTab === 'inspector' ? 'bg-blue-500/15 text-blue-300 border-blue-500/50' : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-slate-200'"
+        class="px-4 py-2 rounded-lg border text-sm font-medium transition"
+      >
+        2. Harbor Task Inspector
+      </button>
+      <button
+        @click="switchTab('leaderboard')"
+        :class="activeTab === 'leaderboard' ? 'bg-purple-500/15 text-purple-300 border-purple-500/50' : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-slate-200'"
+        class="px-4 py-2 rounded-lg border text-sm font-medium transition"
+      >
+        3. Model Leaderboard
+      </button>
+    </nav>
+
+    <!-- Global Error Banner -->
+    <div
+      x-show="errorMsg"
+      x-cloak
+      class="mb-5 bg-rose-950/70 border border-rose-700 text-rose-200 px-4 py-3 rounded-lg text-sm flex items-center justify-between"
+    >
+      <span x-text="errorMsg"></span>
+      <button @click="errorMsg = ''" class="text-rose-300 hover:text-white font-bold ml-4">&times;</button>
+    </div>
+
+    <!-- TAB 1: LIVE FACTORY -->
+    <section x-show="activeTab === 'factory'" x-cloak class="space-y-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+        <h2 class="text-lg font-semibold text-white mb-4">Feature Task Synthesis Control Panel</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1.5">Allowed Track 1 Repository Path</label>
+            <input
+              type="text"
+              x-model="repoPath"
+              placeholder="repos/click"
+              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-emerald-500"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1.5">Feature Category</label>
+            <select
+              x-model="featureCategory"
+              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-emerald-500"
+            >
+              <option value="Auto">Auto (LLM Selects Best Fit)</option>
+              <option value="cli_option_behavior">cli_option_behavior</option>
+              <option value="help_formatting">help_formatting</option>
+              <option value="type_conversion">type_conversion</option>
+              <option value="parameter_validation">parameter_validation</option>
+              <option value="context_lifecycle">context_lifecycle</option>
+              <option value="shell_completion">shell_completion</option>
+              <option value="error_reporting">error_reporting</option>
+              <option value="interactive_prompt">interactive_prompt</option>
+            </select>
+          </div>
+          <div>
+            <button
+              @click="generateTask()"
+              :disabled="generating"
+              class="w-full px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold text-sm transition flex items-center justify-center gap-2"
+            >
+              <svg x-show="generating" class="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+              </svg>
+              <span x-text="generating ? 'Synthesizing & Validating...' : 'Generate Feature Task'"></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Pipeline Stepper -->
+        <div class="mt-6 pt-6 border-t border-slate-800">
+          <div class="text-xs font-medium uppercase tracking-wider text-slate-400 mb-3">Feature Verification &amp; Harbor Packaging Pipeline</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <template x-for="(step, idx) in pipelineSteps" :key="idx">
+              <div
+                class="rounded-lg border p-3.5 transition"
+                :class="{
+                  'bg-slate-950 border-slate-800 text-slate-400': step.state === 'idle',
+                  'bg-blue-950/40 border-blue-500/60 text-blue-200 animate-pulse': step.state === 'running',
+                  'bg-emerald-950/40 border-emerald-500/60 text-emerald-200': step.state === 'done',
+                  'bg-rose-950/40 border-rose-500/60 text-rose-200': step.state === 'failed'
+                }"
+              >
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-xs font-semibold" x-text="step.title"></span>
+                  <span
+                    class="text-[11px] px-2 py-0.5 rounded-full font-medium uppercase"
+                    :class="{
+                      'bg-slate-800 text-slate-400': step.state === 'idle',
+                      'bg-blue-500/20 text-blue-300': step.state === 'running',
+                      'bg-emerald-500/20 text-emerald-300': step.state === 'done',
+                      'bg-rose-500/20 text-rose-300': step.state === 'failed'
+                    }"
+                    x-text="step.state"
+                  ></span>
+                </div>
+                <p class="text-xs opacity-80" x-text="step.subtitle"></p>
+              </div>
+            </template>
+          </div>
+        </div>
+      </div>
+
+      <!-- Latest Generated Task Card -->
+      <template x-if="latestTask">
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-2 mb-1">
+                <span class="text-xs font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300" x-text="latestTask.task_slug"></span>
+                <span class="text-xs px-2.5 py-0.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30" x-text="latestTask.feature_category"></span>
+                <span
+                  class="text-xs px-2.5 py-0.5 rounded-full border font-medium"
+                  :class="difficultyBadgeClass(latestTask.difficulty)"
+                  x-text="latestTask.difficulty"
+                ></span>
+                <span
+                  class="text-xs px-2.5 py-0.5 rounded-full border font-medium"
+                  :class="latestTask.mutation_passed ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' : 'bg-amber-500/15 text-amber-300 border-amber-500/30'"
+                  x-text="latestTask.mutation_passed ? 'Mutation Checked' : 'Pending Mutation'"
+                ></span>
+              </div>
+              <h3 class="text-lg font-semibold text-white" x-text="latestTask.feature_title"></h3>
+            </div>
+            <button
+              @click="inspectTask(latestTask)"
+              class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 border border-slate-700"
+            >
+              Open in Task Inspector &rarr;
+            </button>
+          </div>
+
+          <p class="text-sm text-slate-300 whitespace-pre-line bg-slate-950 border border-slate-800 rounded-lg p-4" x-text="latestTask.instruction_md"></p>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            <div class="bg-slate-950 border border-slate-800 rounded-lg p-3">
+              <span class="text-slate-400">Base Commit:</span>
+              <code class="text-emerald-300 ml-1" x-text="latestTask.base_commit.slice(0, 12)"></code>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 rounded-lg p-3">
+              <span class="text-slate-400">Target Files:</span>
+              <code class="text-blue-300 ml-1" x-text="(latestTask.target_files || [latestTask.file_path]).join(', ')"></code>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 rounded-lg p-3">
+              <span class="text-slate-400">Harbor Package:</span>
+              <code class="text-amber-300 ml-1" x-text="latestTask.harbor_dir"></code>
+            </div>
+          </div>
+        </div>
+      </template>
+    </section>
+
+    <!-- TAB 2: TASK INSPECTOR -->
+    <section x-show="activeTab === 'inspector'" x-cloak class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Left Sidebar -->
+      <aside class="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-xl p-4 h-fit max-h-[82vh] overflow-y-auto">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-semibold text-white">Harbor Feature Tasks (<span x-text="tasks.length"></span>)</h2>
+          <button @click="fetchTasks()" class="text-xs text-blue-400 hover:underline">Refresh</button>
+        </div>
+        <div x-show="tasks.length === 0" class="text-xs text-slate-400 py-8 text-center">
+          No tasks found. Run <code>cli.py --generate</code> or inspect sample tasks.
+        </div>
+        <div class="space-y-2">
+          <template x-for="task in tasks" :key="task.task_id">
+            <div
+              @click="selectedTask = task; evalResultsForSelected = []; mutationReportForSelected = null"
+              class="p-3 rounded-lg border cursor-pointer transition"
+              :class="selectedTask && selectedTask.task_id === task.task_id ? 'bg-blue-950/40 border-blue-500/60' : 'bg-slate-950 border-slate-800 hover:border-slate-700'"
+            >
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-[11px] font-mono text-slate-400 truncate" x-text="task.task_slug"></span>
+                <span
+                  class="text-[11px] px-2 py-0.5 rounded-full border font-medium"
+                  :class="difficultyBadgeClass(task.difficulty)"
+                  x-text="task.difficulty"
+                ></span>
+              </div>
+              <div class="text-sm font-medium text-slate-100 truncate" x-text="task.feature_title"></div>
+              <div class="flex items-center justify-between mt-1 text-[11px] text-slate-400">
+                <span x-text="task.file_path"></span>
+                <span class="text-blue-300" x-text="task.feature_category"></span>
+              </div>
+            </div>
+          </template>
+        </div>
+      </aside>
+
+      <!-- Right Detail View -->
+      <div class="lg:col-span-8 space-y-5">
+        <template x-if="!selectedTask">
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-12 text-center text-slate-400 text-sm">
+            Select a feature task from the left sidebar to inspect `instruction.md`, solution patch, Harbor validation traces, and mutation testing.
+          </div>
+        </template>
+
+        <template x-if="selectedTask">
+          <div class="space-y-5">
+            <!-- Instruction Card -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+              <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
+                <div>
+                  <div class="flex flex-wrap items-center gap-2 mb-1">
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Harbor 0.25.x</span>
+                    <span class="text-xs font-mono text-slate-400" x-text="selectedTask.repo_name + ' @ ' + selectedTask.base_commit.slice(0,12)"></span>
+                  </div>
+                  <h3 class="text-lg font-semibold text-white" x-text="selectedTask.feature_title"></h3>
+                </div>
+                <div class="flex gap-2">
+                  <button
+                    @click="runMutationCheck(selectedTask.task_id)"
+                    :disabled="mutating"
+                    class="px-3 py-1 rounded-lg bg-amber-950/60 hover:bg-amber-900/70 border border-amber-700 text-amber-200 text-xs"
+                  >
+                    <span x-text="mutating ? 'Mutating...' : 'Run Mutation Check'"></span>
+                  </button>
+                  <button
+                    @click="removeTask(selectedTask.task_id)"
+                    class="px-3 py-1 rounded-lg bg-rose-950/60 hover:bg-rose-900/70 border border-rose-800 text-rose-300 text-xs"
+                  >
+                    Delete Task
+                  </button>
+                </div>
+              </div>
+              <pre class="text-xs text-slate-300 whitespace-pre-wrap font-sans bg-slate-950 border border-slate-800 rounded-lg p-4 leading-relaxed" x-text="selectedTask.instruction_md"></pre>
+            </div>
+
+            <!-- Solution Patch -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+              <div class="bg-emerald-950/60 border-b border-emerald-800/60 px-4 py-2 text-xs font-semibold text-emerald-300 flex justify-between">
+                <span>Reference Solution Patch (solution/solution.patch)</span>
+                <span class="font-mono" x-text="selectedTask.harbor_dir"></span>
+              </div>
+              <pre class="p-4 text-xs font-mono text-slate-200 overflow-x-auto max-h-80 leading-relaxed" x-text="selectedTask.solution_patch"></pre>
+            </div>
+
+            <!-- Feature Tests (Collapsible) -->
+            <details class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+              <summary class="cursor-pointer text-sm font-medium text-amber-300 select-none">
+                Feature Verification Tests (<span x-text="selectedTask.fail_to_pass.length"></span> fail_to_pass, <span x-text="selectedTask.pass_to_pass.length"></span> pass_to_pass)
+              </summary>
+              <pre class="mt-3 bg-slate-950 border border-slate-800 rounded-lg p-4 text-xs font-mono text-slate-200 overflow-x-auto max-h-80" x-text="selectedTask.feature_test_code"></pre>
+            </details>
+
+            <!-- Mutation Report -->
+            <template x-if="mutationReportForSelected || (selectedTask.mutation_summary && selectedTask.mutation_summary.total_mutants)">
+              <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+                <h4 class="text-sm font-semibold text-white mb-2">Mutation Testing Evidence</h4>
+                <div class="text-xs text-slate-300 mb-2" x-text="'Killed ' + (mutationReportForSelected || selectedTask.mutation_summary).killed_mutants + '/' + (mutationReportForSelected || selectedTask.mutation_summary).total_mutants + ' mutants (' + (((mutationReportForSelected || selectedTask.mutation_summary).kill_rate || 0) * 100).toFixed(1) + '%)'"></div>
+                <div class="space-y-1.5">
+                  <template x-for="c in (mutationReportForSelected || selectedTask.mutation_summary).cases || []" :key="c.mutant_id">
+                    <div class="text-xs bg-slate-950 border border-slate-800 rounded px-3 py-2 flex items-center justify-between">
+                      <span class="text-slate-300" x-text="c.mutant_id + ': ' + c.description"></span>
+                      <span
+                        class="px-2 py-0.5 rounded-full font-semibold"
+                        :class="c.killed ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'"
+                        x-text="c.killed ? 'KILLED' : 'SURVIVED'"
+                      ></span>
+                    </div>
+                  </template>
+                </div>
+              </div>
+            </template>
+
+            <!-- Quick Benchmark Action -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+              <h4 class="text-sm font-semibold text-white mb-3">Quick Benchmark Action</h4>
+              <div class="flex flex-wrap items-center gap-4 mb-4">
+                <template x-for="model in availableModels" :key="model">
+                  <label class="inline-flex items-center gap-2 text-sm text-slate-300 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      :value="model"
+                      x-model="selectedModels"
+                      class="rounded bg-slate-950 border-slate-700 text-blue-500 focus:ring-blue-500"
+                    />
+                    <span class="font-mono text-xs" x-text="model"></span>
+                  </label>
+                </template>
+              </div>
+              <button
+                @click="runSingleBenchmark()"
+                :disabled="evaluating || selectedModels.length === 0"
+                class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-sm font-semibold transition flex items-center gap-2"
+              >
+                <svg x-show="evaluating" class="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                </svg>
+                <span x-text="evaluating ? 'Evaluating Models...' : 'Run Benchmark on This Task'"></span>
+              </button>
+
+              <div x-show="evalResultsForSelected.length > 0" class="mt-4 space-y-2">
+                <template x-for="res in evalResultsForSelected" :key="res.eval_id">
+                  <div class="bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs flex items-center justify-between">
+                    <div>
+                      <span class="font-mono text-slate-200 font-semibold" x-text="res.model_name"></span>
+                      <span class="text-slate-400 ml-2" x-text="res.latency_sec + 's'"></span>
+                    </div>
+                    <span
+                      class="px-2.5 py-0.5 rounded-full font-semibold"
+                      :class="res.passed ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'"
+                      x-text="res.passed ? 'PASS' : 'FAIL'"
+                    ></span>
+                  </div>
+                </template>
+              </div>
+            </div>
+          </div>
+        </template>
+      </div>
+    </section>
+
+    <!-- TAB 3: MODEL LEADERBOARD -->
+    <section x-show="activeTab === 'leaderboard'" x-cloak class="space-y-6">
+      <!-- KPI Summary Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+          <div class="text-xs text-slate-400 uppercase tracking-wider mb-1">Best Model Pass@1</div>
+          <div class="text-2xl font-bold text-emerald-400" x-text="leaderboard.best_model ? leaderboard.best_model.pass_at_1 + '%' : '—'"></div>
+          <div class="text-xs text-slate-300 mt-1 font-mono" x-text="leaderboard.best_model ? leaderboard.best_model.model_name : 'No evaluations yet'"></div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+          <div class="text-xs text-slate-400 uppercase tracking-wider mb-1">Hardest Feature Category</div>
+          <div class="text-2xl font-bold text-rose-400" x-text="leaderboard.hardest_feature_category || '—'"></div>
+          <div class="text-xs text-slate-400 mt-1">Lowest average Pass@1 across evaluated models</div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+          <div class="text-xs text-slate-400 uppercase tracking-wider mb-1">Total Verified Runs</div>
+          <div class="text-2xl font-bold text-blue-400" x-text="leaderboard.total_evaluations || 0"></div>
+          <div class="text-xs text-slate-400 mt-1">Across <span x-text="leaderboard.total_tasks || 0"></span> verified feature tasks</div>
+        </div>
+      </div>
+
+      <!-- Chart.js Bar Chart + Leaderboard Table -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-xl p-5">
+          <h3 class="text-sm font-semibold text-white mb-4">Model Pass@1 (%) Comparison</h3>
+          <div class="h-64">
+            <canvas id="leaderboardChart"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-xl p-5 overflow-x-auto">
+          <h3 class="text-sm font-semibold text-white mb-4">Leaderboard Summary</h3>
+          <table class="w-full text-left text-sm">
+            <thead>
+              <tr class="border-b border-slate-800 text-xs text-slate-400 uppercase">
+                <th class="py-2.5 pr-4">Model Name</th>
+                <th class="py-2.5 px-3">Tasks Evaluated</th>
+                <th class="py-2.5 px-3">Passed</th>
+                <th class="py-2.5 px-3">Pass@1 (%)</th>
+                <th class="py-2.5 pl-3">Avg Latency (s)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/80">
+              <template x-if="!leaderboard.models || leaderboard.models.length === 0">
+                <tr>
+                  <td colspan="5" class="py-8 text-center text-slate-400 text-xs">No model evaluations recorded yet.</td>
+                </tr>
+              </template>
+              <template x-for="m in leaderboard.models || []" :key="m.model_name">
+                <tr class="hover:bg-slate-950/60">
+                  <td class="py-3 pr-4 font-mono text-xs text-slate-100" x-text="m.model_name"></td>
+                  <td class="py-3 px-3 text-slate-300" x-text="m.tasks_evaluated"></td>
+                  <td class="py-3 px-3 text-emerald-400 font-medium" x-text="m.passed"></td>
+                  <td class="py-3 px-3">
+                    <span class="px-2 py-0.5 rounded bg-blue-500/15 text-blue-300 font-semibold text-xs" x-text="m.pass_at_1 + '%'"></span>
+                  </td>
+                  <td class="py-3 pl-3 text-slate-300 font-mono text-xs" x-text="m.avg_latency_sec + 's'"></td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Recent Evaluation Logs Table -->
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 overflow-x-auto">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-sm font-semibold text-white">Recent Evaluation Logs</h3>
+          <button @click="fetchLeaderboard()" class="text-xs text-blue-400 hover:underline">Refresh</button>
+        </div>
+        <table class="w-full text-left text-sm">
+          <thead>
+            <tr class="border-b border-slate-800 text-xs text-slate-400 uppercase">
+              <th class="py-2.5 pr-4">Task ID</th>
+              <th class="py-2.5 px-3">Model</th>
+              <th class="py-2.5 px-3">Status</th>
+              <th class="py-2.5 px-3">Latency</th>
+              <th class="py-2.5 pl-3">Pytest Output</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-800/80">
+            <template x-if="!leaderboard.recent_evaluations || leaderboard.recent_evaluations.length === 0">
+              <tr>
+                <td colspan="5" class="py-8 text-center text-slate-400 text-xs">No evaluation logs yet.</td>
+              </tr>
+            </template>
+            <template x-for="ev in leaderboard.recent_evaluations || []" :key="ev.eval_id">
+              <tr class="align-top">
+                <td class="py-3 pr-4 font-mono text-xs text-slate-300" x-text="ev.task_id"></td>
+                <td class="py-3 px-3 font-mono text-xs text-slate-200" x-text="ev.model_name"></td>
+                <td class="py-3 px-3">
+                  <span
+                    class="px-2.5 py-0.5 rounded-full text-xs font-semibold"
+                    :class="ev.passed ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-rose-500/20 text-rose-300 border border-rose-500/40'"
+                    x-text="ev.passed ? 'PASS' : 'FAIL'"
+                  ></span>
+                </td>
+                <td class="py-3 px-3 font-mono text-xs text-slate-400" x-text="ev.latency_sec + 's'"></td>
+                <td class="py-3 pl-3">
+                  <details class="text-xs">
+                    <summary class="cursor-pointer text-blue-400 hover:underline">View output</summary>
+                    <pre class="mt-2 bg-slate-950 border border-slate-800 rounded p-2.5 text-slate-300 overflow-x-auto max-w-xl max-h-48" x-text="ev.test_output"></pre>
+                  </details>
+                </td>
+              </tr>
+            </template>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    function forgeBenchApp() {
+      return {
+        activeTab: 'factory',
+        repoPath: 'repos/click',
+        featureCategory: 'Auto',
+        generating: false,
+        mutating: false,
+        evaluating: false,
+        errorMsg: '',
+        health: { gemini_api_configured: false, tasks_count: 0, evaluations_count: 0, repo_metadata: null },
+        tasks: [],
+        latestTask: null,
+        selectedTask: null,
+        availableModels: ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash'],
+        selectedModels: ['gemini-2.5-flash', 'gemini-2.5-pro'],
+        evalResultsForSelected: [],
+        mutationReportForSelected: null,
+        leaderboard: { total_tasks: 0, total_evaluations: 0, models: [], recent_evaluations: [] },
+        chartInstance: null,
+        pipelineSteps: [
+          { title: '1. AST & Git Scan', subtitle: 'Identify extension points', state: 'idle' },
+          { title: '2. Feature Synthesis', subtitle: 'Gemini feature + tests', state: 'idle' },
+          { title: '3. Sanity Gate (nop/oracle)', subtitle: 'nop=0.0, oracle=1.0', state: 'idle' },
+          { title: '4. Mutation & Harbor', subtitle: 'Kill mutants + export 0.25.x', state: 'idle' }
+        ],
+
+        async init() {
+          await Promise.all([this.fetchHealth(), this.fetchTasks(), this.fetchLeaderboard()]);
+          if (this.tasks.length > 0) {
+            this.selectedTask = this.tasks[this.tasks.length - 1];
+            this.latestTask = this.tasks[this.tasks.length - 1];
+          }
+        },
+
+        switchTab(tab) {
+          this.activeTab = tab;
+          if (tab === 'leaderboard') {
+            this.fetchLeaderboard().then(() => this.$nextTick(() => this.renderChart()));
+          }
+        },
+
+        async fetchHealth() {
+          try {
+            const res = await fetch('/api/health');
+            this.health = await res.json();
+          } catch (e) {
+            console.error(e);
+          }
+        },
+
+        async fetchTasks() {
+          try {
+            const res = await fetch('/api/tasks');
+            this.tasks = await res.json();
+          } catch (e) {
+            this.errorMsg = 'Failed to fetch tasks: ' + e.message;
+          }
+        },
+
+        async fetchLeaderboard() {
+          try {
+            const res = await fetch('/api/leaderboard');
+            this.leaderboard = await res.json();
+            if (this.activeTab === 'leaderboard') {
+              this.$nextTick(() => this.renderChart());
+            }
+          } catch (e) {
+            this.errorMsg = 'Failed to fetch leaderboard: ' + e.message;
+          }
+        },
+
+        resetStepper(state = 'idle') {
+          this.pipelineSteps.forEach((s) => (s.state = state));
+        },
+
+        async generateTask() {
+          this.errorMsg = '';
+          this.generating = true;
+          this.resetStepper('idle');
+          this.pipelineSteps[0].state = 'running';
+
+          const timer1 = setTimeout(() => {
+            if (this.generating) {
+              this.pipelineSteps[0].state = 'done';
+              this.pipelineSteps[1].state = 'running';
+            }
+          }, 500);
+          const timer2 = setTimeout(() => {
+            if (this.generating) {
+              this.pipelineSteps[1].state = 'done';
+              this.pipelineSteps[2].state = 'running';
+            }
+          }, 2000);
+          const timer3 = setTimeout(() => {
+            if (this.generating) {
+              this.pipelineSteps[2].state = 'done';
+              this.pipelineSteps[3].state = 'running';
+            }
+          }, 4000);
+
+          try {
+            const res = await fetch('/api/tasks/generate', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                repo_path: this.repoPath,
+                feature_category: this.featureCategory === 'Auto' ? null : this.featureCategory
+              })
+            });
+            const data = await res.json();
+            if (!res.ok) {
+              throw new Error(data.detail || 'Generation failed');
+            }
+            this.resetStepper('done');
+            this.latestTask = data.task;
+            this.selectedTask = data.task;
+            await this.fetchTasks();
+            await this.fetchHealth();
+          } catch (e) {
+            this.errorMsg = e.message;
+            this.pipelineSteps.forEach((s) => {
+              if (s.state === 'running') s.state = 'failed';
+            });
+          } finally {
+            clearTimeout(timer1);
+            clearTimeout(timer2);
+            clearTimeout(timer3);
+            this.generating = false;
+          }
+        },
+
+        async runMutationCheck(taskId) {
+          this.errorMsg = '';
+          this.mutating = true;
+          try {
+            const res = await fetch('/api/tasks/' + encodeURIComponent(taskId) + '/mutate', { method: 'POST' });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.detail || 'Mutation check failed');
+            this.mutationReportForSelected = data;
+          } catch (e) {
+            this.errorMsg = e.message;
+          } finally {
+            this.mutating = false;
+          }
+        },
+
+        inspectTask(task) {
+          this.selectedTask = task;
+          this.evalResultsForSelected = [];
+          this.mutationReportForSelected = null;
+          this.activeTab = 'inspector';
+        },
+
+        async removeTask(taskId) {
+          this.errorMsg = '';
+          try {
+            const res = await fetch('/api/tasks/' + encodeURIComponent(taskId), { method: 'DELETE' });
+            if (!res.ok) {
+              const data = await res.json();
+              throw new Error(data.detail || 'Delete failed');
+            }
+            await this.fetchTasks();
+            this.selectedTask = this.tasks.length ? this.tasks[0] : null;
+            if (this.latestTask && this.latestTask.task_id === taskId) {
+              this.latestTask = this.tasks.length ? this.tasks[this.tasks.length - 1] : null;
+            }
+            await this.fetchHealth();
+          } catch (e) {
+            this.errorMsg = e.message;
+          }
+        },
+
+        async runSingleBenchmark() {
+          if (!this.selectedTask || this.selectedModels.length === 0) return;
+          this.errorMsg = '';
+          this.evaluating = true;
+          this.evalResultsForSelected = [];
+          try {
+            const res = await fetch('/api/evaluate', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                task_id: this.selectedTask.task_id,
+                models: this.selectedModels
+              })
+            });
+            const data = await res.json();
+            if (!res.ok) {
+              throw new Error(data.detail || 'Evaluation failed');
+            }
+            this.evalResultsForSelected = data.results || [];
+            await this.fetchTasks();
+            const refreshed = this.tasks.find((t) => t.task_id === this.selectedTask.task_id);
+            if (refreshed) this.selectedTask = refreshed;
+            await this.fetchLeaderboard();
+            await this.fetchHealth();
+          } catch (e) {
+            this.errorMsg = e.message;
+          } finally {
+            this.evaluating = false;
+          }
+        },
+
+        difficultyBadgeClass(diff) {
+          if (diff === 'Easy') return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+          if (diff === 'Medium') return 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+          return 'bg-rose-500/15 text-rose-300 border-rose-500/30';
+        },
+
+        renderChart() {
+          const canvas = document.getElementById('leaderboardChart');
+          if (!canvas) return;
+          const models = this.leaderboard.models || [];
+          if (this.chartInstance) {
+            this.chartInstance.destroy();
+          }
+          const labels = models.map((m) => m.model_name);
+          const scores = models.map((m) => m.pass_at_1);
+          const palette = ['#34d399', '#60a5fa', '#a78bfa', '#fbbf24'];
+
+          this.chartInstance = new Chart(canvas.getContext('2d'), {
+            type: 'bar',
+            data: {
+              labels: labels.length ? labels : ['No Data'],
+              datasets: [
+                {
+                  label: 'Pass@1 (%)',
+                  data: scores.length ? scores : [0],
+                  backgroundColor: labels.map((_, idx) => palette[idx % palette.length]),
+                  borderRadius: 6
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: {
+                y: {
+                  beginAtZero: true,
+                  max: 100,
+                  grid: { color: 'rgba(148, 163, 184, 0.15)' },
+                  ticks: { color: '#94a3b8' }
+                },
+                x: {
+                  grid: { display: false },
+                  ticks: { color: '#cbd5e1' }
+                }
+              },
+              plugins: {
+                legend: { display: false }
+              }
+            }
+          });
+        }
+      };
+    }
+  </script>
+</body>
+</html>
