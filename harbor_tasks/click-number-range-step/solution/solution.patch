@@ -1,0 +1,183 @@
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -428,12 +428,16 @@
+         min_open: bool = False,
+         max_open: bool = False,
+         clamp: bool = False,
++        step: t.Optional[float] = None,
+     ) -> None:
++        if step is not None and step <= 0:
++            raise ValueError("'step' must be a positive number.")
+         self.min = min
+         self.max = max
+         self.min_open = min_open
+         self.max_open = max_open
+         self.clamp = clamp
++        self.step = step
+ 
+     def to_info_dict(self) -> t.Dict[str, t.Any]:
+         info_dict = super().to_info_dict()
+@@ -444,7 +448,71 @@
+             max_open=self.max_open,
+             clamp=self.clamp,
+         )
++        if self.step is not None:
++            info_dict["step"] = self.step
+         return info_dict
++
++    def _in_bounds(self, value: float) -> bool:
++        if self.min is not None:
++            if value < self.min or (self.min_open and value <= self.min):
++                return False
++        if self.max is not None:
++            if value > self.max or (self.max_open and value >= self.max):
++                return False
++        return True
++
++    def _is_valid_step(self, value: float) -> bool:
++        if self.step is None:
++            return True
++        anchor = self.min if self.min is not None else 0
++        if (
++            isinstance(value, int)
++            and isinstance(self.step, int)
++            and isinstance(anchor, int)
++        ):
++            return (value - anchor) % self.step == 0
++        quotient = (value - anchor) / self.step
++        return abs(quotient - round(quotient)) <= 1e-9
++
++    def _snap_to_step(self, value: float) -> t.Optional[t.Union[int, float]]:
++        import math
++
++        assert self.step is not None
++        anchor = self.min if self.min is not None else 0
++        raw_k = (value - anchor) / self.step
++        k_low = math.floor(raw_k)
++        k_high = math.ceil(raw_k)
++
++        candidates: t.List[t.Union[int, float]] = []
++        for k in (k_low, k_high):
++            cand = anchor + k * self.step
++            if isinstance(self, IntParamType) and isinstance(self.step, int) and isinstance(anchor, int):
++                cand = int(round(cand))
++            else:
++                cand = round(float(cand), 12)
++            if self._in_bounds(cand) and cand not in candidates:
++                candidates.append(cand)
++
++        if not candidates and self.min is not None:
++            cand = anchor + self.step if self.min_open else anchor
++            if isinstance(self, IntParamType) and isinstance(self.step, int) and isinstance(anchor, int):
++                cand = int(round(cand))
++            if self._in_bounds(cand):
++                candidates.append(cand)
++
++        if not candidates and self.max is not None:
++            k_max = math.floor((self.max - anchor) / self.step)
++            for k in (k_max, k_max - 1):
++                cand = anchor + k * self.step
++                if isinstance(self, IntParamType) and isinstance(self.step, int) and isinstance(anchor, int):
++                    cand = int(round(cand))
++                if self._in_bounds(cand) and cand not in candidates:
++                    candidates.append(cand)
++
++        if not candidates:
++            return None
++        candidates.sort(key=lambda c: (abs(c - value), c))
++        return candidates[0]
+ 
+     def convert(
+         self, value: t.Any, param: t.Optional["Parameter"], ctx: t.Optional["Context"]
+@@ -461,10 +529,27 @@
+ 
+         if self.clamp:
+             if lt_min:
+-                return self._clamp(self.min, 1, self.min_open)  # type: ignore
+-
+-            if gt_max:
+-                return self._clamp(self.max, -1, self.max_open)  # type: ignore
++                rv = self._clamp(self.min, 1, self.min_open)  # type: ignore
++                if self.step is None:
++                    return rv
++            elif gt_max:
++                rv = self._clamp(self.max, -1, self.max_open)  # type: ignore
++                if self.step is None:
++                    return rv
++
++            if self.step is not None:
++                if self._in_bounds(rv) and self._is_valid_step(rv):
++                    return rv
++                snapped = self._snap_to_step(rv)
++                if snapped is None:
++                    self.fail(
++                        _("{value} has no valid step in the range {range}.").format(
++                            value=rv, range=self._describe_range()
++                        ),
++                        param,
++                        ctx,
++                    )
++                return snapped
+ 
+         if lt_min or gt_max:
+             self.fail(
+@@ -475,6 +560,15 @@
+                 ctx,
+             )
+ 
++        if self.step is not None and not self._is_valid_step(rv):
++            self.fail(
++                _("{value} does not align with step {step} in range {range}.").format(
++                    value=rv, step=self.step, range=self._describe_range()
++                ),
++                param,
++                ctx,
++            )
++
+         return rv
+ 
+     def _clamp(self, bound: float, dir: "te.Literal[1, -1]", open: bool) -> float:
+@@ -491,15 +585,18 @@
+         """Describe the range for use in help text."""
+         if self.min is None:
+             op = "<" if self.max_open else "<="
+-            return f"x{op}{self.max}"
+-
+-        if self.max is None:
++            desc = f"x{op}{self.max}"
++        elif self.max is None:
+             op = ">" if self.min_open else ">="
+-            return f"x{op}{self.min}"
+-
+-        lop = "<" if self.min_open else "<="
+-        rop = "<" if self.max_open else "<="
+-        return f"{self.min}{lop}x{rop}{self.max}"
++            desc = f"x{op}{self.min}"
++        else:
++            lop = "<" if self.min_open else "<="
++            rop = "<" if self.max_open else "<="
++            desc = f"{self.min}{lop}x{rop}{self.max}"
++
++        if self.step is not None:
++            desc = f"{desc}, step={self.step}"
++        return desc
+ 
+     def __repr__(self) -> str:
+         clamp = " clamped" if self.clamp else ""
+@@ -573,9 +670,15 @@
+         min_open: bool = False,
+         max_open: bool = False,
+         clamp: bool = False,
++        step: t.Optional[float] = None,
+     ) -> None:
+         super().__init__(
+-            min=min, max=max, min_open=min_open, max_open=max_open, clamp=clamp
++            min=min,
++            max=max,
++            min_open=min_open,
++            max_open=max_open,
++            clamp=clamp,
++            step=step,
+         )
+ 
+         if (min_open or max_open) and clamp:

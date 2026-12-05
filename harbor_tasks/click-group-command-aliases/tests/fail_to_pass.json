@@ -1,0 +1,5 @@
+[
+  "tests/test_feature_click_group_command_aliases.py::test_group_command_aliases_invocation_and_help",
+  "tests/test_feature_click_group_command_aliases.py::test_group_nested_subgroup_aliases_and_add_command",
+  "tests/test_feature_click_group_command_aliases.py::test_group_alias_collisions_raise_value_error"
+]

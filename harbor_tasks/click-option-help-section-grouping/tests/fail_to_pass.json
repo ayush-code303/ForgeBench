@@ -1,0 +1,4 @@
+[
+  "tests/test_feature_click_option_help_section_grouping.py::test_option_help_section_grouping_order_and_hidden",
+  "tests/test_feature_click_option_help_section_grouping.py::test_option_help_section_only_custom_sections"
+]

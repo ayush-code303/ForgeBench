@@ -1,0 +1,31 @@
+schema_version = "1.4"
+
+[task]
+name = "forgebench/click-number-range-step"
+version = "1.0.0"
+description = "Add step-quantized validation and clamping to IntRange and FloatRange"
+keywords = [ "click", "python", "feature-development", "parameter_validation",]
+
+[metadata]
+repo = "pallets/click"
+repo_url = "https://github.com/pallets/click"
+base_commit = "934813e4d421071a1b3db3973c02fe2721359a6e"
+release_tag = "8.1.8"
+license = "BSD-3-Clause"
+task_type = "feature_development"
+feature_category = "parameter_validation"
+difficulty = "Medium"
+target_files = [ "src/click/types.py",]
+test_framework = "pytest"
+
+[verifier]
+timeout_sec = 300.0
+
+[agent]
+timeout_sec = 600.0
+
+[environment]
+build_timeout_sec = 600.0
+cpus = 2
+memory_mb = 2048
+storage_mb = 4096

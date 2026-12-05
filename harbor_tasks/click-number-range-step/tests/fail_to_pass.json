@@ -1,0 +1,5 @@
+[
+  "tests/test_feature_click_number_range_step.py::test_int_range_step_validation",
+  "tests/test_feature_click_number_range_step.py::test_int_range_step_clamping",
+  "tests/test_feature_click_number_range_step.py::test_float_range_step_and_invalid_step"
+]

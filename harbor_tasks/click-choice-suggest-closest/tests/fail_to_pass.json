@@ -1,0 +1,7 @@
+[
+  "tests/test_feature_click_choice_suggest_closest.py::test_choice_suggest_single_match",
+  "tests/test_feature_click_choice_suggest_closest.py::test_choice_suggest_multiple_matches",
+  "tests/test_feature_click_choice_suggest_closest.py::test_choice_suggest_case_insensitive_preserves_original_case",
+  "tests/test_feature_click_choice_suggest_closest.py::test_choice_suggest_disabled_by_default_and_no_match",
+  "tests/test_feature_click_choice_suggest_closest.py::test_choice_suggest_cutoff_validation_and_info_dict"
+]

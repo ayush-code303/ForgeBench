@@ -1,0 +1,126 @@
+--- a/src/click/termui.py
++++ b/src/click/termui.py
+@@ -87,6 +87,7 @@
+     show_default: bool = True,
+     err: bool = False,
+     show_choices: bool = True,
++    max_retries: t.Optional[int] = None,
+ ) -> t.Any:
+     """Prompts a user for input.  This is a convenience function that can
+     be used to prompt a user for input later.
+@@ -146,6 +147,9 @@
+                 echo(None, err=err)
+             raise Abort() from None
+ 
++    if max_retries is not None and max_retries < 1:
++        raise ValueError("'max_retries' must be at least 1.")
++
+     if value_proc is None:
+         value_proc = convert_type(type, default)
+ 
+@@ -159,6 +163,7 @@
+ 
+         confirmation_prompt = _build_prompt(confirmation_prompt, prompt_suffix)
+ 
++    retries_used = 0
+     while True:
+         while True:
+             value = prompt_func(prompt)
+@@ -174,6 +179,9 @@
+                 echo(_("Error: The value you entered was invalid."), err=err)
+             else:
+                 echo(_("Error: {e.message}").format(e=e), err=err)
++            if max_retries is not None and retries_used >= max_retries:
++                raise UsageError(_("Maximum number of prompt retries exceeded.")) from e
++            retries_used += 1
+             continue
+         if not confirmation_prompt:
+             return result
+@@ -185,6 +193,9 @@
+         if value == value2:
+             return result
+         echo(_("Error: The two entered values do not match."), err=err)
++        if max_retries is not None and retries_used >= max_retries:
++            raise UsageError(_("Maximum number of prompt retries exceeded."))
++        retries_used += 1
+ 
+ 
+ def confirm(
+@@ -194,6 +205,7 @@
+     prompt_suffix: str = ": ",
+     show_default: bool = True,
+     err: bool = False,
++    max_retries: t.Optional[int] = None,
+ ) -> bool:
+     """Prompts for confirmation (yes/no question).
+ 
+@@ -216,6 +228,9 @@
+     .. versionadded:: 4.0
+         Added the ``err`` parameter.
+     """
++    if max_retries is not None and max_retries < 1:
++        raise ValueError("'max_retries' must be at least 1.")
++
+     prompt = _build_prompt(
+         text,
+         prompt_suffix,
+@@ -223,6 +238,7 @@
+         "y/n" if default is None else ("Y/n" if default else "y/N"),
+     )
+ 
++    retries_used = 0
+     while True:
+         try:
+             # Write the prompt separately so that we get nice
+@@ -241,6 +257,9 @@
+             rv = default
+         else:
+             echo(_("Error: invalid input"), err=err)
++            if max_retries is not None and retries_used >= max_retries:
++                raise UsageError(_("Maximum number of prompt retries exceeded."))
++            retries_used += 1
+             continue
+         break
+     if abort and not rv:
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -2530,6 +2530,7 @@
+         hidden: bool = False,
+         show_choices: bool = True,
+         show_envvar: bool = False,
++        prompt_max_retries: t.Optional[int] = None,
+         **attrs: t.Any,
+     ) -> None:
+         if help:
+@@ -2602,11 +2603,14 @@
+             if default_is_missing:
+                 self.default = 0
+ 
++        if prompt_max_retries is not None and prompt_max_retries < 1:
++            raise ValueError("'prompt_max_retries' must be at least 1.")
+         self.allow_from_autoenv = allow_from_autoenv
+         self.help = help
+         self.show_default = show_default
+         self.show_choices = show_choices
+         self.show_envvar = show_envvar
++        self.prompt_max_retries = prompt_max_retries
+ 
+         if __debug__:
+             if self.nargs == -1:
+@@ -2886,7 +2890,7 @@
+         # If this is a prompt for a flag we need to handle this
+         # differently.
+         if self.is_bool_flag:
+-            return confirm(self.prompt, default)
++            return confirm(self.prompt, default, max_retries=self.prompt_max_retries)
+ 
+         return prompt(
+             self.prompt,
+@@ -2896,6 +2900,7 @@
+             show_choices=self.show_choices,
+             confirmation_prompt=self.confirmation_prompt,
+             value_proc=lambda x: self.process_value(ctx, x),
++            max_retries=self.prompt_max_retries,
+         )
+ 
+     def resolve_envvar_value(self, ctx: Context) -> t.Optional[str]:

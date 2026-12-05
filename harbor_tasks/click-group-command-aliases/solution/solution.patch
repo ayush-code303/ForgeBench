@@ -1,0 +1,122 @@
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1840,16 +1840,51 @@
+ 
+         #: The registered subcommands by their exported names.
+         self.commands: t.MutableMapping[str, Command] = commands
+-
+-    def add_command(self, cmd: Command, name: t.Optional[str] = None) -> None:
++        self._aliases: t.Dict[str, str] = {}
++        self._command_aliases: t.Dict[str, t.List[str]] = {}
++
++    def add_command(
++        self,
++        cmd: Command,
++        name: t.Optional[str] = None,
++        aliases: t.Optional[t.Sequence[str]] = None,
++    ) -> None:
+         """Registers another :class:`Command` with this group.  If the name
+         is not provided, the name of the command is used.
+         """
+         name = name or cmd.name
+         if name is None:
+             raise TypeError("Command has no name.")
++        if name in self._aliases and self._aliases[name] != name:
++            raise ValueError(
++                f"Command name {name!r} conflicts with an existing alias."
++            )
+         _check_multicommand(self, name, cmd, register=True)
+         self.commands[name] = cmd
++
++        if aliases:
++            unique_aliases: t.List[str] = []
++            for alias in aliases:
++                if not alias or not isinstance(alias, str):
++                    raise ValueError("Command aliases must be non-empty strings.")
++                if alias == name:
++                    raise ValueError(
++                        f"Alias {alias!r} cannot be identical to command name {name!r}."
++                    )
++                if alias in self.commands:
++                    raise ValueError(
++                        f"Alias {alias!r} conflicts with existing command {alias!r}."
++                    )
++                existing_target = self._aliases.get(alias)
++                if existing_target is not None and existing_target != name:
++                    raise ValueError(
++                        f"Alias {alias!r} is already registered for command {existing_target!r}."
++                    )
++                if alias not in unique_aliases:
++                    unique_aliases.append(alias)
++            for alias in unique_aliases:
++                self._aliases[alias] = name
++            self._command_aliases[name] = unique_aliases
+ 
+     @t.overload
+     def command(self, __func: t.Callable[..., t.Any]) -> Command: ...
+@@ -1887,12 +1922,14 @@
+             (func,) = args
+             args = ()
+ 
++        aliases = kwargs.pop("aliases", None)
++
+         if self.command_class and kwargs.get("cls") is None:
+             kwargs["cls"] = self.command_class
+ 
+         def decorator(f: t.Callable[..., t.Any]) -> Command:
+             cmd: Command = command(*args, **kwargs)(f)
+-            self.add_command(cmd)
++            self.add_command(cmd, aliases=aliases)
+             return cmd
+ 
+         if func is not None:
+@@ -1936,6 +1973,8 @@
+             (func,) = args
+             args = ()
+ 
++        aliases = kwargs.pop("aliases", None)
++
+         if self.group_class is not None and kwargs.get("cls") is None:
+             if self.group_class is type:
+                 kwargs["cls"] = type(self)
+@@ -1944,7 +1983,7 @@
+ 
+         def decorator(f: t.Callable[..., t.Any]) -> "Group":
+             cmd: Group = group(*args, **kwargs)(f)
+-            self.add_command(cmd)
++            self.add_command(cmd, aliases=aliases)
+             return cmd
+ 
+         if func is not None:
+@@ -1953,10 +1992,30 @@
+         return decorator
+ 
+     def get_command(self, ctx: Context, cmd_name: str) -> t.Optional[Command]:
+-        return self.commands.get(cmd_name)
++        canonical = self._aliases.get(cmd_name, cmd_name)
++        return self.commands.get(canonical)
+ 
+     def list_commands(self, ctx: Context) -> t.List[str]:
+         return sorted(self.commands)
++
++    def format_commands(self, ctx: Context, formatter: HelpFormatter) -> None:
++        commands = []
++        for subcommand in self.list_commands(ctx):
++            cmd = self.commands.get(subcommand)
++            if cmd is None or cmd.hidden:
++                continue
++            aliases = self._command_aliases.get(subcommand)
++            label = f"{subcommand} ({', '.join(aliases)})" if aliases else subcommand
++            commands.append((label, cmd))
++
++        if len(commands):
++            limit = formatter.width - 6 - max(len(item[0]) for item in commands)
++            rows = []
++            for label, cmd in commands:
++                rows.append((label, cmd.get_short_help_str(limit)))
++            if rows:
++                with formatter.section(_("Commands")):
++                    formatter.write_dl(rows)
+ 
+ 
+ class CommandCollection(MultiCommand):

@@ -1,0 +1,74 @@
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -243,14 +243,27 @@
+ 
+     name = "choice"
+ 
+-    def __init__(self, choices: t.Sequence[str], case_sensitive: bool = True) -> None:
++    def __init__(
++        self,
++        choices: t.Sequence[str],
++        case_sensitive: bool = True,
++        suggest_closest: bool = False,
++        suggestion_cutoff: float = 0.6,
++    ) -> None:
++        if not (0.0 < suggestion_cutoff <= 1.0):
++            raise ValueError("'suggestion_cutoff' must be in the range (0.0, 1.0].")
+         self.choices = choices
+         self.case_sensitive = case_sensitive
++        self.suggest_closest = suggest_closest
++        self.suggestion_cutoff = suggestion_cutoff
+ 
+     def to_info_dict(self) -> t.Dict[str, t.Any]:
+         info_dict = super().to_info_dict()
+         info_dict["choices"] = self.choices
+         info_dict["case_sensitive"] = self.case_sensitive
++        if self.suggest_closest:
++            info_dict["suggest_closest"] = self.suggest_closest
++            info_dict["suggestion_cutoff"] = self.suggestion_cutoff
+         return info_dict
+ 
+     def get_metavar(self, param: "Parameter") -> str:
+@@ -294,15 +307,33 @@
+             return normed_choices[normed_value]
+ 
+         choices_str = ", ".join(map(repr, self.choices))
+-        self.fail(
+-            ngettext(
+-                "{value!r} is not {choice}.",
+-                "{value!r} is not one of {choices}.",
+-                len(self.choices),
+-            ).format(value=value, choice=choices_str, choices=choices_str),
+-            param,
+-            ctx,
+-        )
++        message = ngettext(
++            "{value!r} is not {choice}.",
++            "{value!r} is not one of {choices}.",
++            len(self.choices),
++        ).format(value=value, choice=choices_str, choices=choices_str)
++
++        if self.suggest_closest:
++            from difflib import get_close_matches
++
++            close_keys = get_close_matches(
++                normed_value,
++                list(normed_choices.keys()),
++                n=3,
++                cutoff=self.suggestion_cutoff,
++            )
++            suggestions: t.List[str] = []
++            for key in close_keys:
++                orig = normed_choices[key]
++                if orig not in suggestions:
++                    suggestions.append(orig)
++            if len(suggestions) == 1:
++                message += f" Did you mean {suggestions[0]!r}?"
++            elif len(suggestions) > 1:
++                joined = ", ".join(map(repr, suggestions))
++                message += f" Did you mean one of: {joined}?"
++
++        self.fail(message, param, ctx)
+ 
+     def __repr__(self) -> str:
+         return f"Choice({list(self.choices)})"

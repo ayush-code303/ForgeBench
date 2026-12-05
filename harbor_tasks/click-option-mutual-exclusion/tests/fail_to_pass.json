@@ -1,0 +1,5 @@
+[
+  "tests/test_feature_click_option_mutual_exclusion.py::test_option_conflicts_with_and_default_not_active",
+  "tests/test_feature_click_option_mutual_exclusion.py::test_option_requires_constraint_order_independent",
+  "tests/test_feature_click_option_mutual_exclusion.py::test_option_constraints_respect_envvar_and_info_dict"
+]

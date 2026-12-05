@@ -1,0 +1,4 @@
+[
+  "tests/test_feature_click_prompt_max_retries.py::test_prompt_max_retries_exceeded_and_succeeds_within_limit",
+  "tests/test_feature_click_prompt_max_retries.py::test_confirm_and_option_prompt_max_retries"
+]

@@ -1,0 +1,64 @@
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1386,15 +1386,29 @@
+ 
+     def format_options(self, ctx: Context, formatter: HelpFormatter) -> None:
+         """Writes all the options into the formatter if they exist."""
+-        opts = []
++        default_section = _("Options")
++        grouped: t.Dict[str, t.List[t.Tuple[str, str]]] = {}
++        custom_order: t.List[str] = []
++
+         for param in self.get_params(ctx):
+             rv = param.get_help_record(ctx)
+-            if rv is not None:
+-                opts.append(rv)
+-
+-        if opts:
+-            with formatter.section(_("Options")):
+-                formatter.write_dl(opts)
++            if rv is None:
++                continue
++            section = getattr(param, "help_section", None) or default_section
++            if section not in grouped:
++                grouped[section] = []
++                if section != default_section:
++                    custom_order.append(section)
++            grouped[section].append(rv)
++
++        ordered_sections: t.List[str] = []
++        if default_section in grouped:
++            ordered_sections.append(default_section)
++        ordered_sections.extend(custom_order)
++
++        for section_name in ordered_sections:
++            with formatter.section(section_name):
++                formatter.write_dl(grouped[section_name])
+ 
+     def format_epilog(self, ctx: Context, formatter: HelpFormatter) -> None:
+         """Writes the epilog into the formatter if it exists."""
+@@ -2530,6 +2544,7 @@
+         hidden: bool = False,
+         show_choices: bool = True,
+         show_envvar: bool = False,
++        help_section: t.Optional[str] = None,
+         **attrs: t.Any,
+     ) -> None:
+         if help:
+@@ -2607,6 +2622,7 @@
+         self.show_default = show_default
+         self.show_choices = show_choices
+         self.show_envvar = show_envvar
++        self.help_section = help_section
+ 
+         if __debug__:
+             if self.nargs == -1:
+@@ -2640,6 +2656,8 @@
+             count=self.count,
+             hidden=self.hidden,
+         )
++        if self.help_section is not None:
++            info_dict["help_section"] = self.help_section
+         return info_dict
+ 
+     def _parse_decls(

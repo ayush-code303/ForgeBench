@@ -1,0 +1,31 @@
+schema_version = "1.4"
+
+[task]
+name = "forgebench/click-prompt-max-retries"
+version = "1.0.0"
+description = "Add max_retries limit to click.prompt, click.confirm, and click.Option"
+keywords = [ "click", "python", "feature-development", "interactive_prompt",]
+
+[metadata]
+repo = "pallets/click"
+repo_url = "https://github.com/pallets/click"
+base_commit = "934813e4d421071a1b3db3973c02fe2721359a6e"
+release_tag = "8.1.8"
+license = "BSD-3-Clause"
+task_type = "feature_development"
+feature_category = "interactive_prompt"
+difficulty = "Medium"
+target_files = [ "src/click/core.py", "src/click/termui.py",]
+test_framework = "pytest"
+
+[verifier]
+timeout_sec = 300.0
+
+[agent]
+timeout_sec = 600.0
+
+[environment]
+build_timeout_sec = 600.0
+cpus = 2
+memory_mb = 2048
+storage_mb = 4096

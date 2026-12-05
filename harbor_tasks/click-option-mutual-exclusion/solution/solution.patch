@@ -1,0 +1,83 @@
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1425,9 +1425,51 @@
+                 ).format(args=" ".join(map(str, args)))
+             )
+ 
++        if not ctx.resilient_parsing:
++            self._validate_option_constraints(ctx)
++
+         ctx.args = args
+         ctx._opt_prefixes.update(parser._opt_prefixes)
+         return args
++
++    def _validate_option_constraints(self, ctx: Context) -> None:
++        active_sources = {
++            ParameterSource.COMMANDLINE,
++            ParameterSource.ENVIRONMENT,
++            ParameterSource.PROMPT,
++        }
++        params = self.get_params(ctx)
++        param_by_name = {p.name: p for p in params if p.name}
++
++        for param in params:
++            if not isinstance(param, Option) or not param.name:
++                continue
++            if ctx.get_parameter_source(param.name) not in active_sources:
++                continue
++
++            for conflict_name in param.conflicts_with:
++                if ctx.get_parameter_source(conflict_name) in active_sources:
++                    other = param_by_name.get(conflict_name)
++                    hint1 = param.get_error_hint(ctx)
++                    hint2 = other.get_error_hint(ctx) if other else f"'{conflict_name}'"
++                    raise UsageError(
++                        _("Illegal usage: {hint1} is mutually exclusive with {hint2}.").format(
++                            hint1=hint1, hint2=hint2
++                        ),
++                        ctx=ctx,
++                    )
++
++            for req_name in param.requires:
++                if ctx.get_parameter_source(req_name) not in active_sources:
++                    other = param_by_name.get(req_name)
++                    hint1 = param.get_error_hint(ctx)
++                    hint2 = other.get_error_hint(ctx) if other else f"'{req_name}'"
++                    raise UsageError(
++                        _("Illegal usage: {hint1} requires {hint2}.").format(
++                            hint1=hint1, hint2=hint2
++                        ),
++                        ctx=ctx,
++                    )
+ 
+     def invoke(self, ctx: Context) -> t.Any:
+         """Given a context, this invokes the attached callback (if it exists)
+@@ -2530,6 +2572,8 @@
+         hidden: bool = False,
+         show_choices: bool = True,
+         show_envvar: bool = False,
++        conflicts_with: t.Optional[t.Sequence[str]] = None,
++        requires: t.Optional[t.Sequence[str]] = None,
+         **attrs: t.Any,
+     ) -> None:
+         if help:
+@@ -2607,6 +2651,8 @@
+         self.show_default = show_default
+         self.show_choices = show_choices
+         self.show_envvar = show_envvar
++        self.conflicts_with: t.Tuple[str, ...] = tuple(conflicts_with or ())
++        self.requires: t.Tuple[str, ...] = tuple(requires or ())
+ 
+         if __debug__:
+             if self.nargs == -1:
+@@ -2640,6 +2686,10 @@
+             count=self.count,
+             hidden=self.hidden,
+         )
++        if self.conflicts_with:
++            info_dict["conflicts_with"] = list(self.conflicts_with)
++        if self.requires:
++            info_dict["requires"] = list(self.requires)
+         return info_dict
+ 
+     def _parse_decls(
