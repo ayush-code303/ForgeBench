@@ -1,0 +1,28 @@
+# Secrets & environment files
+.env
+.env.*
+!.env.example
+
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+env/
+*.egg-info/
+dist/
+build/
+
+# Cloned upstream starter repository (reproducible via git clone + base_commit checkout)
+repos/
+
+# Transient Harbor container run outputs & logs
+validation_evidence/harbor_runs/
+
+# IDE & OS metadata
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
