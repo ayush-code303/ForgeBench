@@ -1,0 +1,58 @@
+=== REGRESSION (PASS EXPECTED) ok=True ===
+........................................................................ [ 11%]
+...................................x.................................... [ 22%]
+........................................................................ [ 33%]
+........................................................................ [ 44%]
+........................................................................ [ 55%]
+........................................................................ [ 66%]
+..............ss..........................s............................. [ 77%]
+.................................................s...................... [ 88%]
+...................s.................s.......sssss...................... [ 99%]
+.                                                                        [100%]
+============================== warnings summary ===============================
+..\..\..\Programs\Python\Python313\Lib\site-packages\_pytest\python.py:144
+  C:\Users\Ayush\AppData\Local\Programs\Python\Python313\Lib\site-packages\_pytest\python.py:144: PytestRemovedIn10Warning: Passing a non-Collection iterable to parametrize is deprecated.
+  Test: tests/test_basic.py::test_boolean_conversion, argvalues type: chain
+  Please convert to a list or tuple.
+  See https://docs.pytest.org/en/stable/deprecations.html#parametrize-iterators
+    metafunc.parametrize(*marker.args, **marker.kwargs, _param_mark=marker)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+637 passed, 11 skipped, 1 deselected, 1 xfailed, 1 warning in 13.43s
+
+=== FEATURE (FAIL EXPECTED) ok=False ===
+FFFFF                                                                    [100%]
+================================== FAILURES ===================================
+______________________ test_choice_suggest_single_match _______________________
+tests\test_feature_click_choice_suggest_closest.py:7: in test_choice_suggest_single_match
+    @click.option("--env", type=click.Choice(["production", "staging", "development"], suggest_closest=True))
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: Choice.__init__() got an unexpected keyword argument 'suggest_closest'
+____________________ test_choice_suggest_multiple_matches _____________________
+tests\test_feature_click_choice_suggest_closest.py:19: in test_choice_suggest_multiple_matches
+    @click.option("--mode", type=click.Choice(["fast", "faster", "fastest", "slow"], suggest_closest=True, suggestion_cutoff=0.5))
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: Choice.__init__() got an unexpected keyword argument 'suggest_closest'
+________ test_choice_suggest_case_insensitive_preserves_original_case _________
+tests\test_feature_click_choice_suggest_closest.py:33: in test_choice_suggest_case_insensitive_preserves_original_case
+    @click.option("--format", "fmt", type=click.Choice(["JSON", "YAML", "TOML"], case_sensitive=False, suggest_closest=True))
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: Choice.__init__() got an unexpected keyword argument 'suggest_closest'
+____________ test_choice_suggest_disabled_by_default_and_no_match _____________
+tests\test_feature_click_choice_suggest_closest.py:49: in test_choice_suggest_disabled_by_default_and_no_match
+    c_enabled = click.Choice(["alpha", "beta"], suggest_closest=True)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: Choice.__init__() got an unexpected keyword argument 'suggest_closest'
+_____________ test_choice_suggest_cutoff_validation_and_info_dict _____________
+tests\test_feature_click_choice_suggest_closest.py:57: in test_choice_suggest_cutoff_validation_and_info_dict
+    click.Choice(["a", "b"], suggest_closest=True, suggestion_cutoff=0.0)
+E   TypeError: Choice.__init__() got an unexpected keyword argument 'suggest_closest'
+=========================== short test summary info ===========================
+FAILED tests/test_feature_click_choice_suggest_closest.py::test_choice_suggest_single_match
+FAILED tests/test_feature_click_choice_suggest_closest.py::test_choice_suggest_multiple_matches
+FAILED tests/test_feature_click_choice_suggest_closest.py::test_choice_suggest_case_insensitive_preserves_original_case
+FAILED tests/test_feature_click_choice_suggest_closest.py::test_choice_suggest_disabled_by_default_and_no_match
+FAILED tests/test_feature_click_choice_suggest_closest.py::test_choice_suggest_cutoff_validation_and_info_dict
+5 failed in 0.45s
+
+computed_reward=0.0

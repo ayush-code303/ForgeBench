@@ -1,0 +1,47 @@
+=== REGRESSION (PASS EXPECTED) ok=True ===
+........................................................................ [ 11%]
+...................................x.................................... [ 22%]
+........................................................................ [ 33%]
+........................................................................ [ 44%]
+........................................................................ [ 55%]
+........................................................................ [ 66%]
+..............ss..........................s............................. [ 77%]
+.................................................s...................... [ 88%]
+...................s.................s.......sssss...................... [ 99%]
+.                                                                        [100%]
+============================== warnings summary ===============================
+..\..\..\Programs\Python\Python313\Lib\site-packages\_pytest\python.py:144
+  C:\Users\Ayush\AppData\Local\Programs\Python\Python313\Lib\site-packages\_pytest\python.py:144: PytestRemovedIn10Warning: Passing a non-Collection iterable to parametrize is deprecated.
+  Test: tests/test_basic.py::test_boolean_conversion, argvalues type: chain
+  Please convert to a list or tuple.
+  See https://docs.pytest.org/en/stable/deprecations.html#parametrize-iterators
+    metafunc.parametrize(*marker.args, **marker.kwargs, _param_mark=marker)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+637 passed, 11 skipped, 1 deselected, 1 xfailed, 1 warning in 8.11s
+
+=== FEATURE (FAIL EXPECTED) ok=False ===
+FFF                                                                      [100%]
+================================== FAILURES ===================================
+_______________________ test_int_range_step_validation ________________________
+tests\test_feature_click_number_range_step.py:6: in test_int_range_step_validation
+    r = click.IntRange(min=2, max=10, step=2)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: _NumberRangeBase.__init__() got an unexpected keyword argument 'step'
+________________________ test_int_range_step_clamping _________________________
+tests\test_feature_click_number_range_step.py:19: in test_int_range_step_clamping
+    r = click.IntRange(min=0, max=10, step=3, clamp=True)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: _NumberRangeBase.__init__() got an unexpected keyword argument 'step'
+___________________ test_float_range_step_and_invalid_step ____________________
+tests\test_feature_click_number_range_step.py:39: in test_float_range_step_and_invalid_step
+    r = click.FloatRange(min=0.0, max=1.0, step=0.25)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: FloatRange.__init__() got an unexpected keyword argument 'step'
+=========================== short test summary info ===========================
+FAILED tests/test_feature_click_number_range_step.py::test_int_range_step_validation
+FAILED tests/test_feature_click_number_range_step.py::test_int_range_step_clamping
+FAILED tests/test_feature_click_number_range_step.py::test_float_range_step_and_invalid_step
+3 failed in 0.36s
+
+computed_reward=0.0

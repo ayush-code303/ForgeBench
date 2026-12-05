@@ -1,0 +1,50 @@
+{
+  "task_slug": "click-option-mutual-exclusion",
+  "total_mutants": 5,
+  "killed_mutants": 5,
+  "survived_mutants": 0,
+  "kill_rate": 1.0,
+  "passed": true,
+  "cases": [
+    {
+      "mutant_id": "M1",
+      "file_path": "src/click/core.py",
+      "mutation_type": "condition_negation",
+      "description": "Line 1428: negated `if` branch condition",
+      "killed": true,
+      "test_output": "FFF                                                                      [100%]\n================================== FAILURES ===================================\n______________ test_option_conflicts_with_and_default_not_active ______________\ntests\\test_feature_click_option_mutual_exclusion.py:19: in test_option_conflicts_with_and_default_not_active\n    assert bad_res.exit_code == 2\nE   assert 0 == 2\nE    +  where 0 = <Result okay>.exit_code\n______________ test_option_requires_constraint_order_independent ______________\ntests\\test_feature_click_option_mutual_exclusion.py:32: in test_option_requires_constraint_order_independent\n    assert fail_res.exit_code == 2\nE   assert 0 == 2\nE    +  where 0 = <Result okay>.exit_code\n____________ test_option_constraints_respect_envvar_and_info_dict _____________\ntests\\test_feature_click_option_mutual_exclusion.py:49: in test_option_constraints_respect_envvar_and_info_dict\n    assert bad_res.exit_code == 2\nE   assert 0 == 2\nE    +  where 0 = <Result okay>.exit_code\n=========================== short test summary info ===========================\nFAILED tests/test_feature_click_option_mutual_exclusion.py::test_option_conflicts_with_and_default_not_active\nFAILED tests/test_feature_click_option_mutual_exclusion.py::test_option_requires_constraint_order_independent\nFAILED tests/test_feature_click_option_mutual_exclusion.py::test_option_constraints_respect_envvar_and_info_dict\n3 failed in 0.50s"
+    },
+    {
+      "mutant_id": "M2",
+      "file_path": "src/click/core.py",
+      "mutation_type": "condition_negation",
+      "description": "Line 2689: negated `if` branch condition",
+      "killed": true,
+      "test_output": "..F                                                                      [100%]\n================================== FAILURES ===================================\n____________ test_option_constraints_respect_envvar_and_info_dict _____________\ntests\\test_feature_click_option_mutual_exclusion.py:55: in test_option_constraints_respect_envvar_and_info_dict\n    assert token_info[\"conflicts_with\"] == [\"username\"]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   KeyError: 'conflicts_with'\n=========================== short test summary info ===========================\nFAILED tests/test_feature_click_option_mutual_exclusion.py::test_option_constraints_respect_envvar_and_info_dict\n1 failed, 2 passed in 0.50s"
+    },
+    {
+      "mutant_id": "M3",
+      "file_path": "src/click/core.py",
+      "mutation_type": "condition_negation",
+      "description": "Line 2691: negated `if` branch condition",
+      "killed": true,
+      "test_output": "..F                                                                      [100%]\n================================== FAILURES ===================================\n____________ test_option_constraints_respect_envvar_and_info_dict _____________\ntests\\test_feature_click_option_mutual_exclusion.py:56: in test_option_constraints_respect_envvar_and_info_dict\n    assert \"requires\" not in token_info\nE   AssertionError: assert 'requires' not in {'name': 'token', 'param_type_name': 'option', 'opts': ['--token'], 'secondary_opts': [], ...}\n=========================== short test summary info ===========================\nFAILED tests/test_feature_click_option_mutual_exclusion.py::test_option_constraints_respect_envvar_and_info_dict\n1 failed, 2 passed in 0.42s"
+    },
+    {
+      "mutant_id": "M4",
+      "file_path": "src/click/core.py",
+      "mutation_type": "condition_negation",
+      "description": "Line 1445: negated `if` branch condition",
+      "killed": true,
+      "test_output": "FFF                                                                      [100%]\n================================== FAILURES ===================================\n______________ test_option_conflicts_with_and_default_not_active ______________\ntests\\test_feature_click_option_mutual_exclusion.py:19: in test_option_conflicts_with_and_default_not_active\n    assert bad_res.exit_code == 2\nE   assert 0 == 2\nE    +  where 0 = <Result okay>.exit_code\n______________ test_option_requires_constraint_order_independent ______________\ntests\\test_feature_click_option_mutual_exclusion.py:32: in test_option_requires_constraint_order_independent\n    assert fail_res.exit_code == 2\nE   assert 0 == 2\nE    +  where 0 = <Result okay>.exit_code\n____________ test_option_constraints_respect_envvar_and_info_dict _____________\ntests\\test_feature_click_option_mutual_exclusion.py:49: in test_option_constraints_respect_envvar_and_info_dict\n    assert bad_res.exit_code == 2\nE   assert 0 == 2\nE    +  where 0 = <Result okay>.exit_code\n=========================== short test summary info ===========================\nFAILED tests/test_feature_click_option_mutual_exclusion.py::test_option_conflicts_with_and_default_not_active\nFAILED tests/test_feature_click_option_mutual_exclusion.py::test_option_requires_constraint_order_independent\nFAILED tests/test_feature_click_option_mutual_exclusion.py::test_option_constraints_respect_envvar_and_info_dict\n3 failed in 0.40s"
+    },
+    {
+      "mutant_id": "M5",
+      "file_path": "src/click/core.py",
+      "mutation_type": "condition_negation",
+      "description": "Line 1447: negated `if` branch condition",
+      "killed": true,
+      "test_output": "FFF                                                                      [100%]\n================================== FAILURES ===================================\n______________ test_option_conflicts_with_and_default_not_active ______________\ntests\\test_feature_click_option_mutual_exclusion.py:14: in test_option_conflicts_with_and_default_not_active\n    assert ok_res.exit_code == 0\nE   assert 2 == 0\nE    +  where 2 = <Result SystemExit(2)>.exit_code\n______________ test_option_requires_constraint_order_independent ______________\ntests\\test_feature_click_option_mutual_exclusion.py:32: in test_option_requires_constraint_order_independent\n    assert fail_res.exit_code == 2\nE   assert 0 == 2\nE    +  where 0 = <Result okay>.exit_code\n____________ test_option_constraints_respect_envvar_and_info_dict _____________\ntests\\test_feature_click_option_mutual_exclusion.py:49: in test_option_constraints_respect_envvar_and_info_dict\n    assert bad_res.exit_code == 2\nE   assert 0 == 2\nE    +  where 0 = <Result okay>.exit_code\n=========================== short test summary info ===========================\nFAILED tests/test_feature_click_option_mutual_exclusion.py::test_option_conflicts_with_and_default_not_active\nFAILED tests/test_feature_click_option_mutual_exclusion.py::test_option_requires_constraint_order_independent\nFAILED tests/test_feature_click_option_mutual_exclusion.py::test_option_constraints_respect_envvar_and_info_dict\n3 failed in 0.36s"
+    }
+  ]
+}

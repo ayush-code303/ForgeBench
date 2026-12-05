@@ -1,0 +1,46 @@
+=== REGRESSION (PASS EXPECTED) ok=True ===
+........................................................................ [ 11%]
+...................................x.................................... [ 22%]
+........................................................................ [ 33%]
+........................................................................ [ 44%]
+........................................................................ [ 55%]
+........................................................................ [ 66%]
+..............ss..........................s............................. [ 77%]
+.................................................s...................... [ 88%]
+...................s.................s.......sssss...................... [ 99%]
+.                                                                        [100%]
+============================== warnings summary ===============================
+..\..\..\Programs\Python\Python313\Lib\site-packages\_pytest\python.py:144
+  C:\Users\Ayush\AppData\Local\Programs\Python\Python313\Lib\site-packages\_pytest\python.py:144: PytestRemovedIn10Warning: Passing a non-Collection iterable to parametrize is deprecated.
+  Test: tests/test_basic.py::test_boolean_conversion, argvalues type: chain
+  Please convert to a list or tuple.
+  See https://docs.pytest.org/en/stable/deprecations.html#parametrize-iterators
+    metafunc.parametrize(*marker.args, **marker.kwargs, _param_mark=marker)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+637 passed, 11 skipped, 1 deselected, 1 xfailed, 1 warning in 8.16s
+
+=== FEATURE (FAIL EXPECTED) ok=False ===
+FF                                                                       [100%]
+================================== FAILURES ===================================
+_________ test_prompt_max_retries_exceeded_and_succeeds_within_limit __________
+tests\test_feature_click_prompt_max_retries.py:14: in test_prompt_max_retries_exceeded_and_succeeds_within_limit
+    assert fail_res.exit_code == 2
+E   assert 1 == 2
+E    +  where 1 = <Result TypeError("prompt() got an unexpected keyword argument 'max_retries'")>.exit_code
+_________________ test_confirm_and_option_prompt_max_retries __________________
+tests\test_feature_click_prompt_max_retries.py:25: in test_confirm_and_option_prompt_max_retries
+    @click.option("--count", prompt="Count", type=int, prompt_max_retries=1)
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\click\decorators.py:365: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+src\click\core.py:2539: in __init__
+    super().__init__(param_decls, type=type, multiple=multiple, **attrs)
+E   TypeError: Parameter.__init__() got an unexpected keyword argument 'prompt_max_retries'
+=========================== short test summary info ===========================
+FAILED tests/test_feature_click_prompt_max_retries.py::test_prompt_max_retries_exceeded_and_succeeds_within_limit
+FAILED tests/test_feature_click_prompt_max_retries.py::test_confirm_and_option_prompt_max_retries
+2 failed in 0.43s
+
+computed_reward=0.0

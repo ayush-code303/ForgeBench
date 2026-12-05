@@ -1,0 +1,50 @@
+{
+  "task_slug": "click-option-help-section-grouping",
+  "total_mutants": 5,
+  "killed_mutants": 5,
+  "survived_mutants": 0,
+  "kill_rate": 1.0,
+  "passed": true,
+  "cases": [
+    {
+      "mutant_id": "M1",
+      "file_path": "src/click/core.py",
+      "mutation_type": "condition_negation",
+      "description": "Line 1405: negated `if` branch condition",
+      "killed": true,
+      "test_output": "FF                                                                       [100%]\n================================== FAILURES ===================================\n_____________ test_option_help_section_grouping_order_and_hidden ______________\ntests\\test_feature_click_option_help_section_grouping.py:22: in test_option_help_section_grouping_order_and_hidden\n    assert out.index(\"Options:\") < out.index(\"Network Options:\") < out.index(\"Auth Options:\")\nE   AssertionError: assert 32 < 24\nE    +  where 32 = <built-in method index of str object at 0x0000019AB7085D70>('Options:')\nE    +    where <built-in method index of str object at 0x0000019AB7085D70> = 'Usage: serve [OPTIONS]\\n\\nNetwork Options:\\n  --host TEXT     Server host.\\n  --port INTEGER  Server port.\\n\\nAuth Options:\\n  --token TEXT  API token.\\n'.index\nE    +  and   24 = <built-in method index of str object at 0x0000019AB7085D70>('Network Options:')\nE    +    where <built-in method index of str object at 0x0000019AB7085D70> = 'Usage: serve [OPTIONS]\\n\\nNetwork Options:\\n  --host TEXT     Server host.\\n  --port INTEGER  Server port.\\n\\nAuth Options:\\n  --token TEXT  API token.\\n'.index\n________________ test_option_help_section_only_custom_sections ________________\ntests\\test_feature_click_option_help_section_grouping.py:39: in test_option_help_section_only_custom_sections\n    help_text = dump.get_help(ctx)\n                ^^^^^^^^^^^^^^^^^^\nsrc\\click\\core.py:1000: in get_help\n    self.format_help(ctx, formatter)\nsrc\\click\\core.py:1031: in format_help\n    self.format_options(ctx, formatter)\nsrc\\click\\core.py:1068: in format_options\n    formatter.write_dl(grouped[section_name])\n                       ^^^^^^^^^^^^^^^^^^^^^\nE   KeyError: 'Options'\n=========================== short test summary info ===========================\nFAILED tests/test_feature_click_option_help_section_grouping.py::test_option_help_section_grouping_order_and_hidden\nFAILED tests/test_feature_click_option_help_section_grouping.py::test_option_help_section_only_custom_sections\n2 failed in 0.46s"
+    },
+    {
+      "mutant_id": "M2",
+      "file_path": "src/click/core.py",
+      "mutation_type": "condition_negation",
+      "description": "Line 2659: negated `if` branch condition",
+      "killed": true,
+      "test_output": "F.                                                                       [100%]\n================================== FAILURES ===================================\n_____________ test_option_help_section_grouping_order_and_hidden ______________\ntests\\test_feature_click_option_help_section_grouping.py:28: in test_option_help_section_grouping_order_and_hidden\n    assert host_info[\"help_section\"] == \"Network Options\"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\nE   KeyError: 'help_section'\n=========================== short test summary info ===========================\nFAILED tests/test_feature_click_option_help_section_grouping.py::test_option_help_section_grouping_order_and_hidden\n1 failed, 1 passed in 0.28s"
+    },
+    {
+      "mutant_id": "M3",
+      "file_path": "src/click/core.py",
+      "mutation_type": "condition_negation",
+      "description": "Line 1395: negated `if` branch condition",
+      "killed": true,
+      "test_output": "FF                                                                       [100%]\n================================== FAILURES ===================================\n_____________ test_option_help_section_grouping_order_and_hidden ______________\ntests\\test_feature_click_option_help_section_grouping.py:16: in test_option_help_section_grouping_order_and_hidden\n    assert res.exit_code == 0\nE   assert 1 == 0\nE    +  where 1 = <Result TypeError(\"'NoneType' object is not iterable\")>.exit_code\n________________ test_option_help_section_only_custom_sections ________________\ntests\\test_feature_click_option_help_section_grouping.py:42: in test_option_help_section_only_custom_sections\n    assert \"Output Options:\" in headings\nE   AssertionError: assert 'Output Options:' in ['Usage:  [OPTIONS]']\n=========================== short test summary info ===========================\nFAILED tests/test_feature_click_option_help_section_grouping.py::test_option_help_section_grouping_order_and_hidden\nFAILED tests/test_feature_click_option_help_section_grouping.py::test_option_help_section_only_custom_sections\n2 failed in 0.29s"
+    },
+    {
+      "mutant_id": "M4",
+      "file_path": "src/click/core.py",
+      "mutation_type": "condition_negation",
+      "description": "Line 1398: negated `if` branch condition",
+      "killed": true,
+      "test_output": "FF                                                                       [100%]\n================================== FAILURES ===================================\n_____________ test_option_help_section_grouping_order_and_hidden ______________\ntests\\test_feature_click_option_help_section_grouping.py:16: in test_option_help_section_grouping_order_and_hidden\n    assert res.exit_code == 0\nE   AssertionError: assert 1 == 0\nE    +  where 1 = <Result KeyError('Network Options')>.exit_code\n________________ test_option_help_section_only_custom_sections ________________\ntests\\test_feature_click_option_help_section_grouping.py:39: in test_option_help_section_only_custom_sections\n    help_text = dump.get_help(ctx)\n                ^^^^^^^^^^^^^^^^^^\nsrc\\click\\core.py:1000: in get_help\n    self.format_help(ctx, formatter)\nsrc\\click\\core.py:1031: in format_help\n    self.format_options(ctx, formatter)\nsrc\\click\\core.py:1061: in format_options\n    grouped[section].append(rv)\n    ^^^^^^^^^^^^^^^^\nE   KeyError: 'Output Options'\n=========================== short test summary info ===========================\nFAILED tests/test_feature_click_option_help_section_grouping.py::test_option_help_section_grouping_order_and_hidden\nFAILED tests/test_feature_click_option_help_section_grouping.py::test_option_help_section_only_custom_sections\n2 failed in 0.46s"
+    },
+    {
+      "mutant_id": "M5",
+      "file_path": "src/click/core.py",
+      "mutation_type": "comparison_inversion",
+      "description": "Line 1405: inverted In comparison",
+      "killed": true,
+      "test_output": "FF                                                                       [100%]\n================================== FAILURES ===================================\n_____________ test_option_help_section_grouping_order_and_hidden ______________\ntests\\test_feature_click_option_help_section_grouping.py:22: in test_option_help_section_grouping_order_and_hidden\n    assert out.index(\"Options:\") < out.index(\"Network Options:\") < out.index(\"Auth Options:\")\nE   AssertionError: assert 32 < 24\nE    +  where 32 = <built-in method index of str object at 0x000001BF7BE95D70>('Options:')\nE    +    where <built-in method index of str object at 0x000001BF7BE95D70> = 'Usage: serve [OPTIONS]\\n\\nNetwork Options:\\n  --host TEXT     Server host.\\n  --port INTEGER  Server port.\\n\\nAuth Options:\\n  --token TEXT  API token.\\n'.index\nE    +  and   24 = <built-in method index of str object at 0x000001BF7BE95D70>('Network Options:')\nE    +    where <built-in method index of str object at 0x000001BF7BE95D70> = 'Usage: serve [OPTIONS]\\n\\nNetwork Options:\\n  --host TEXT     Server host.\\n  --port INTEGER  Server port.\\n\\nAuth Options:\\n  --token TEXT  API token.\\n'.index\n________________ test_option_help_section_only_custom_sections ________________\ntests\\test_feature_click_option_help_section_grouping.py:39: in test_option_help_section_only_custom_sections\n    help_text = dump.get_help(ctx)\n                ^^^^^^^^^^^^^^^^^^\nsrc\\click\\core.py:1000: in get_help\n    self.format_help(ctx, formatter)\nsrc\\click\\core.py:1031: in format_help\n    self.format_options(ctx, formatter)\nsrc\\click\\core.py:1068: in format_options\n    formatter.write_dl(grouped[section_name])\n                       ^^^^^^^^^^^^^^^^^^^^^\nE   KeyError: 'Options'\n=========================== short test summary info ===========================\nFAILED tests/test_feature_click_option_help_section_grouping.py::test_option_help_section_grouping_order_and_hidden\nFAILED tests/test_feature_click_option_help_section_grouping.py::test_option_help_section_only_custom_sections\n2 failed in 0.56s"
+    }
+  ]
+}

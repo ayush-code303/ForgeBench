@@ -1,0 +1,62 @@
+=== REGRESSION (PASS EXPECTED) ok=True ===
+........................................................................ [ 11%]
+...................................x.................................... [ 22%]
+........................................................................ [ 33%]
+........................................................................ [ 44%]
+........................................................................ [ 55%]
+........................................................................ [ 66%]
+..............ss..........................s............................. [ 77%]
+.................................................s...................... [ 88%]
+...................s.................s.......sssss...................... [ 99%]
+.                                                                        [100%]
+============================== warnings summary ===============================
+..\..\..\Programs\Python\Python313\Lib\site-packages\_pytest\python.py:144
+  C:\Users\Ayush\AppData\Local\Programs\Python\Python313\Lib\site-packages\_pytest\python.py:144: PytestRemovedIn10Warning: Passing a non-Collection iterable to parametrize is deprecated.
+  Test: tests/test_basic.py::test_boolean_conversion, argvalues type: chain
+  Please convert to a list or tuple.
+  See https://docs.pytest.org/en/stable/deprecations.html#parametrize-iterators
+    metafunc.parametrize(*marker.args, **marker.kwargs, _param_mark=marker)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+637 passed, 11 skipped, 1 deselected, 1 xfailed, 1 warning in 9.56s
+
+=== FEATURE (FAIL EXPECTED) ok=False ===
+FFF                                                                      [100%]
+================================== FAILURES ===================================
+______________ test_option_conflicts_with_and_default_not_active ______________
+tests\test_feature_click_option_mutual_exclusion.py:7: in test_option_conflicts_with_and_default_not_active
+    @click.option("--csv-out", is_flag=True, default=True, conflicts_with=["json_out"])
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\click\decorators.py:365: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+src\click\core.py:2539: in __init__
+    super().__init__(param_decls, type=type, multiple=multiple, **attrs)
+E   TypeError: Parameter.__init__() got an unexpected keyword argument 'conflicts_with'
+______________ test_option_requires_constraint_order_independent ______________
+tests\test_feature_click_option_mutual_exclusion.py:25: in test_option_requires_constraint_order_independent
+    @click.option("--ssl-cert", requires=["ssl_key"])
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\click\decorators.py:365: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+src\click\core.py:2539: in __init__
+    super().__init__(param_decls, type=type, multiple=multiple, **attrs)
+E   TypeError: Parameter.__init__() got an unexpected keyword argument 'requires'. Did you mean 'required'?
+____________ test_option_constraints_respect_envvar_and_info_dict _____________
+tests\test_feature_click_option_mutual_exclusion.py:42: in test_option_constraints_respect_envvar_and_info_dict
+    @click.option("--token", envvar="API_TOKEN", conflicts_with=["username"])
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\click\decorators.py:365: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+src\click\core.py:2539: in __init__
+    super().__init__(param_decls, type=type, multiple=multiple, **attrs)
+E   TypeError: Parameter.__init__() got an unexpected keyword argument 'conflicts_with'
+=========================== short test summary info ===========================
+FAILED tests/test_feature_click_option_mutual_exclusion.py::test_option_conflicts_with_and_default_not_active
+FAILED tests/test_feature_click_option_mutual_exclusion.py::test_option_requires_constraint_order_independent
+FAILED tests/test_feature_click_option_mutual_exclusion.py::test_option_constraints_respect_envvar_and_info_dict
+3 failed in 0.85s
+
+computed_reward=0.0

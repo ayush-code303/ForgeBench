@@ -1,0 +1,29 @@
+=== PATCH APPLY ok=True (Patch applied cleanly) ===
+
+=== FEATURE (PASS EXPECTED) ok=True ===
+...                                                                      [100%]
+3 passed in 0.16s
+
+=== REGRESSION (PASS EXPECTED) ok=True ===
+........................................................................ [ 11%]
+...................................x.................................... [ 22%]
+........................................................................ [ 33%]
+........................................................................ [ 44%]
+........................................................................ [ 55%]
+........................................................................ [ 66%]
+..............ss..........................s............................. [ 77%]
+.................................................s...................... [ 88%]
+...................s.................s.......sssss...................... [ 99%]
+.                                                                        [100%]
+============================== warnings summary ===============================
+..\..\..\Programs\Python\Python313\Lib\site-packages\_pytest\python.py:144
+  C:\Users\Ayush\AppData\Local\Programs\Python\Python313\Lib\site-packages\_pytest\python.py:144: PytestRemovedIn10Warning: Passing a non-Collection iterable to parametrize is deprecated.
+  Test: tests/test_basic.py::test_boolean_conversion, argvalues type: chain
+  Please convert to a list or tuple.
+  See https://docs.pytest.org/en/stable/deprecations.html#parametrize-iterators
+    metafunc.parametrize(*marker.args, **marker.kwargs, _param_mark=marker)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+637 passed, 11 skipped, 1 deselected, 1 xfailed, 1 warning in 8.13s
+
+computed_reward=1.0

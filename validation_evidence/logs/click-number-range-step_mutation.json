@@ -1,0 +1,50 @@
+{
+  "task_slug": "click-number-range-step",
+  "total_mutants": 5,
+  "killed_mutants": 5,
+  "survived_mutants": 0,
+  "kill_rate": 1.0,
+  "passed": true,
+  "cases": [
+    {
+      "mutant_id": "M1",
+      "file_path": "src/click/types.py",
+      "mutation_type": "condition_negation",
+      "description": "Line 433: negated `if` branch condition",
+      "killed": true,
+      "test_output": "FFF                                                                      [100%]\n================================== FAILURES ===================================\n_______________________ test_int_range_step_validation ________________________\ntests\\test_feature_click_number_range_step.py:6: in test_int_range_step_validation\n    r = click.IntRange(min=2, max=10, step=2)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc\\click\\types.py:321: in __init__\n    raise ValueError(\"'step' must be a positive number.\")\nE   ValueError: 'step' must be a positive number.\n________________________ test_int_range_step_clamping _________________________\ntests\\test_feature_click_number_range_step.py:19: in test_int_range_step_clamping\n    r = click.IntRange(min=0, max=10, step=3, clamp=True)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc\\click\\types.py:321: in __init__\n    raise ValueError(\"'step' must be a positive number.\")\nE   ValueError: 'step' must be a positive number.\n___________________ test_float_range_step_and_invalid_step ____________________\ntests\\test_feature_click_number_range_step.py:39: in test_float_range_step_and_invalid_step\n    r = click.FloatRange(min=0.0, max=1.0, step=0.25)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc\\click\\types.py:499: in __init__\n    super().__init__(min=min, max=max, min_open=min_open, max_open=max_open, clamp=clamp, step=step)\nsrc\\click\\types.py:321: in __init__\n    raise ValueError(\"'step' must be a positive number.\")\nE   ValueError: 'step' must be a positive number.\n=========================== short test summary info ===========================\nFAILED tests/test_feature_click_number_range_step.py::test_int_range_step_validation\nFAILED tests/test_feature_click_number_range_step.py::test_int_range_step_clamping\nFAILED tests/test_feature_click_number_range_step.py::test_float_range_step_and_invalid_step\n3 failed in 0.49s"
+    },
+    {
+      "mutant_id": "M2",
+      "file_path": "src/click/types.py",
+      "mutation_type": "condition_negation",
+      "description": "Line 451: negated `if` branch condition",
+      "killed": true,
+      "test_output": "F..                                                                      [100%]\n================================== FAILURES ===================================\n_______________________ test_int_range_step_validation ________________________\ntests\\test_feature_click_number_range_step.py:15: in test_int_range_step_validation\n    assert r.to_info_dict()[\"step\"] == 2\n           ^^^^^^^^^^^^^^^^^^^^^^^^\nE   KeyError: 'step'\n=========================== short test summary info ===========================\nFAILED tests/test_feature_click_number_range_step.py::test_int_range_step_validation\n1 failed, 2 passed in 0.35s"
+    },
+    {
+      "mutant_id": "M3",
+      "file_path": "src/click/types.py",
+      "mutation_type": "condition_negation",
+      "description": "Line 456: negated `if` branch condition",
+      "killed": true,
+      "test_output": ".F.                                                                      [100%]\n================================== FAILURES ===================================\n________________________ test_int_range_step_clamping _________________________\ntests\\test_feature_click_number_range_step.py:26: in test_int_range_step_clamping\n    assert r_open.convert(\"0\", None, None) == 3\nE   AssertionError: assert 0 == 3\nE    +  where 0 = convert('0', None, None)\nE    +    where convert = <IntRange 0<x<10, step=3 clamped>.convert\n=========================== short test summary info ===========================\nFAILED tests/test_feature_click_number_range_step.py::test_int_range_step_clamping\n1 failed, 2 passed in 0.34s"
+    },
+    {
+      "mutant_id": "M4",
+      "file_path": "src/click/types.py",
+      "mutation_type": "condition_negation",
+      "description": "Line 459: negated `if` branch condition",
+      "killed": true,
+      "test_output": ".F.                                                                      [100%]\n================================== FAILURES ===================================\n________________________ test_int_range_step_clamping _________________________\ntests\\test_feature_click_number_range_step.py:34: in test_int_range_step_clamping\n    with pytest.raises(click.BadParameter):\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   Failed: DID NOT RAISE BadParameter\n=========================== short test summary info ===========================\nFAILED tests/test_feature_click_number_range_step.py::test_int_range_step_clamping\n1 failed, 2 passed in 0.33s"
+    },
+    {
+      "mutant_id": "M5",
+      "file_path": "src/click/types.py",
+      "mutation_type": "return_none",
+      "description": "Line 462: replaced return expression with None",
+      "killed": true,
+      "test_output": ".F.                                                                      [100%]\n================================== FAILURES ===================================\n________________________ test_int_range_step_clamping _________________________\ntests\\test_feature_click_number_range_step.py:20: in test_int_range_step_clamping\n    assert r.convert(\"-5\", None, None) == 0\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc\\click\\types.py:408: in convert\n    self.fail(_('{value} has no valid step in the range {range}.').format(value=rv, range=self._describe_range()), param, ctx)\nsrc\\click\\types.py:107: in fail\n    raise BadParameter(message, ctx=ctx, param=param)\nE   click.exceptions.BadParameter: 0 has no valid step in the range 0<=x<=10, step=3.\n=========================== short test summary info ===========================\nFAILED tests/test_feature_click_number_range_step.py::test_int_range_step_clamping\n1 failed, 2 passed in 0.37s"
+    }
+  ]
+}

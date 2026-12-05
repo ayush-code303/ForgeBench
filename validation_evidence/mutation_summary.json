@@ -1,0 +1,302 @@
+[
+  {
+    "task_slug": "click-choice-suggest-closest",
+    "total_mutants": 5,
+    "killed_mutants": 4,
+    "survived_mutants": 1,
+    "kill_rate": 0.8,
+    "passed": true,
+    "cases": [
+      {
+        "mutant_id": "M1",
+        "file_path": "src/click/types.py",
+        "mutation_type": "condition_negation",
+        "description": "Line 253: negated `if` branch condition",
+        "killed": true,
+        "test_output": "FFFFF                                                                    [100%]\n================================== FAILURES ===================================\n______________________ test_choice_suggest_single_match _______________________\ntests\\test_feature_click_choice_suggest_closest.py:7: in test_choice_suggest_single_match\n    @click.option(\"--env\", type=click.Choice([\"production\", \"staging\", \"development\"], suggest_closest=True))\n                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc\\click\\types.py:204: in __init__\n    raise ValueError(\"'suggestion_cutoff' must be in the range (0.0, 1.0].\")\nE   ValueError: 'suggestion_cutoff' must be in the range (0.0, 1.0].\n____________________ test_choice_suggest_multiple_matches _____________________\ntests\\test_feature_click_choice_suggest_closest.py:19: in test_choice_suggest_multiple_matches\n    @click.option(\"--mode\", type=click.Choice([\"fast\", \"faster\", \"fastest\", \"slow\"], suggest_closest=True, suggestion_cutoff=0.5))\n                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc\\click\\types.py:204: in __init__\n    raise ValueError(\"'suggestion_cutoff' must be in the range (0.0, 1.0].\")\nE   ValueError: 'suggestion_cutoff' must be in the range (0.0, 1.0].\n________ test_choice_suggest_case_insensitive_preserves_original_case _________\ntests\\test_feature_click_choice_suggest_closest.py:33: in test_choice_suggest_case_insensitive_preserves_original_case\n    @click.option(\"--format\", \"fmt\", type=click.Choice([\"JSON\", \"YAML\", \"TOML\"], case_sensitive=False, suggest_closest=True))\n                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc\\click\\types.py:204: in __init__\n    raise ValueError(\"'suggestion_cutoff' must be in the range (0.0, 1.0].\")\nE   ValueError: 'suggestion_cutoff' must be in the range (0.0, 1.0].\n____________ test_choice_suggest_disabled_by_default_and_no_match _____________\ntests\\test_feature_click_choice_suggest_closest.py:44: in test_choice_suggest_disabled_by_default_and_no_match\n    c_default = click.Choice([\"alpha\", \"beta\"])\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc\\click\\types.py:204: in __init__\n    raise ValueError(\"'suggestion_cutoff' must be in the range (0.0, 1.0].\")\nE   ValueError: 'suggestion_cutoff' must be in the range (0.0, 1.0].\n_____________ test_choice_suggest_cutoff_validation_and_info_dict _____________\ntests\\test_feature_click_choice_suggest_closest.py:56: in test_choice_suggest_cutoff_validation_and_info_dict\n    with pytest.raises(ValueError):\n         ^^^^^^^^^^^^^^^^^^^^^^^^^\nE   Failed: DID NOT RAISE ValueError\n=========================== short test summary info ===========================\nFAILED tests/test_feature_click_choice_suggest_closest.py::test_choice_suggest_single_match\nFAILED tests/test_feature_click_choice_suggest_closest.py::test_choice_suggest_multiple_matches\nFAILED tests/test_feature_click_choice_suggest_closest.py::test_choice_suggest_case_insensitive_preserves_original_case\nFAILED tests/test_feature_click_choice_suggest_closest.py::test_choice_suggest_disabled_by_default_and_no_match\nFAILED tests/test_feature_click_choice_suggest_closest.py::test_choice_suggest_cutoff_validation_and_info_dict\n5 failed in 0.51s"
+      },
+      {
+        "mutant_id": "M2",
+        "file_path": "src/click/types.py",
+        "mutation_type": "condition_negation",
+        "description": "Line 264: negated `if` branch condition",
+        "killed": true,
+        "test_output": "....F                                                                    [100%]\n================================== FAILURES ===================================\n_____________ test_choice_suggest_cutoff_validation_and_info_dict _____________\ntests\\test_feature_click_choice_suggest_closest.py:63: in test_choice_suggest_cutoff_validation_and_info_dict\n    assert info[\"suggest_closest\"] is True\n           ^^^^^^^^^^^^^^^^^^^^^^^\nE   KeyError: 'suggest_closest'\n=========================== short test summary info ===========================\nFAILED tests/test_feature_click_choice_suggest_closest.py::test_choice_suggest_cutoff_validation_and_info_dict\n1 failed, 4 passed in 0.43s"
+      },
+      {
+        "mutant_id": "M3",
+        "file_path": "src/click/types.py",
+        "mutation_type": "condition_negation",
+        "description": "Line 316: negated `if` branch condition",
+        "killed": true,
+        "test_output": "FFFF.                                                                    [100%]\n================================== FAILURES ===================================\n______________________ test_choice_suggest_single_match _______________________\ntests\\test_feature_click_choice_suggest_closest.py:14: in test_choice_suggest_single_match\n    assert \"Did you mean 'production'?\" in res.output\nE   assert \"Did you mean 'production'?\" in \"Usage: cli [OPTIONS]\\nTry 'cli --help' for help.\\n\\nError: Invalid value for '--env': 'producton' is not one of 'production', 'staging', 'development'.\\n\"\nE    +  where \"Usage: cli [OPTIONS]\\nTry 'cli --help' for help.\\n\\nError: Invalid value for '--env': 'producton' is not one of 'production', 'staging', 'development'.\\n\" = <Result SystemExit(2)>.output\n____________________ test_choice_suggest_multiple_matches _____________________\ntests\\test_feature_click_choice_suggest_closest.py:26: in test_choice_suggest_multiple_matches\n    assert \"Did you mean one of:\" in res.output\nE   assert 'Did you mean one of:' in \"Usage: cli [OPTIONS]\\nTry 'cli --help' for help.\\n\\nError: Invalid value for '--mode': 'faste' is not one of 'fast', 'faster', 'fastest', 'slow'.\\n\"\nE    +  where \"Usage: cli [OPTIONS]\\nTry 'cli --help' for help.\\n\\nError: Invalid value for '--mode': 'faste' is not one of 'fast', 'faster', 'fastest', 'slow'.\\n\" = <Result SystemExit(2)>.output\n________ test_choice_suggest_case_insensitive_preserves_original_case _________\ntests\\test_feature_click_choice_suggest_closest.py:40: in test_choice_suggest_case_insensitive_preserves_original_case\n    assert \"Did you mean 'JSON'?\" in res.output\nE   assert \"Did you mean 'JSON'?\" in \"Usage: cli [OPTIONS]\\nTry 'cli --help' for help.\\n\\nError: Invalid value for '--format': 'jsn' is not one of 'JSON', 'YAML', 'TOML'.\\n\"\nE    +  where \"Usage: cli [OPTIONS]\\nTry 'cli --help' for help.\\n\\nError: Invalid value for '--format': 'jsn' is not one of 'JSON', 'YAML', 'TOML'.\\n\" = <Result SystemExit(2)>.output\n____________ test_choice_suggest_disabled_by_default_and_no_match _____________\ntests\\test_feature_click_choice_suggest_closest.py:47: in test_choice_suggest_disabled_by_default_and_no_match\n    assert \"Did you mean\" not in exc_info.value.message\nE   assert 'Did you mean' not in \"'alpa' is n...ean 'alpha'?\"\nE     \nE     'Did you mean' is contained here:\nE       'alpa' is not one of 'alpha', 'beta'. Did you mean 'alpha'?\nE     ?                                       ++++++++++++\n=========================== short test summary info ===========================\nFAILED tests/test_feature_click_choice_suggest_closest.py::test_choice_suggest_single_match\nFAILED tests/test_feature_click_choice_suggest_closest.py::test_choice_suggest_multiple_matches\nFAILED tests/test_feature_click_choice_suggest_closest.py::test_choice_suggest_case_insensitive_preserves_original_case\nFAILED tests/test_feature_click_choice_suggest_closest.py::test_choice_suggest_disabled_by_default_and_no_match\n4 failed, 1 passed in 0.40s"
+      },
+      {
+        "mutant_id": "M4",
+        "file_path": "src/click/types.py",
+        "mutation_type": "boolean_flip",
+        "description": "Line 249: flipped boolean constant True -> False",
+        "killed": false,
+        "test_output": ".....                                                                    [100%]\n5 passed in 0.12s"
+      },
+      {
+        "mutant_id": "M5",
+        "file_path": "src/click/types.py",
+        "mutation_type": "boolean_flip",
+        "description": "Line 250: flipped boolean constant False -> True",
+        "killed": true,
+        "test_output": "...F.                                                                    [100%]\n================================== FAILURES ===================================\n____________ test_choice_suggest_disabled_by_default_and_no_match _____________\ntests\\test_feature_click_choice_suggest_closest.py:47: in test_choice_suggest_disabled_by_default_and_no_match\n    assert \"Did you mean\" not in exc_info.value.message\nE   assert 'Did you mean' not in \"'alpa' is n...ean 'alpha'?\"\nE     \nE     'Did you mean' is contained here:\nE       'alpa' is not one of 'alpha', 'beta'. Did you mean 'alpha'?\nE     ?                                       ++++++++++++\n=========================== short test summary info ===========================\nFAILED tests/test_feature_click_choice_suggest_closest.py::test_choice_suggest_disabled_by_default_and_no_match\n1 failed, 4 passed in 0.41s"
+      }
+    ]
+  },
+  {
+    "task_slug": "click-group-command-aliases",
+    "total_mutants": 5,
+    "killed_mutants": 5,
+    "survived_mutants": 0,
+    "kill_rate": 1.0,
+    "passed": true,
+    "cases": [
+      {
+        "mutant_id": "M1",
+        "file_path": "src/click/core.py",
+        "mutation_type": "condition_negation",
+        "description": "Line 1858: negated `if` branch condition",
+        "killed": true,
+        "test_output": "FFF                                                                      [100%]\n================================== FAILURES ===================================\n_______________ test_group_command_aliases_invocation_and_help ________________\ntests\\test_feature_click_group_command_aliases.py:10: in test_group_command_aliases_invocation_and_help\n    @cli.command(aliases=[\"d\", \"dep\"])\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc\\click\\core.py:1426: in decorator\n    self.add_command(cmd, aliases=aliases)\nsrc\\click\\core.py:1370: in add_command\n    raise ValueError(f'Command name {name!r} conflicts with an existing alias.')\nE   ValueError: Command name 'deploy' conflicts with an existing alias.\n_____________ test_group_nested_subgroup_aliases_and_add_command ______________\ntests\\test_feature_click_group_command_aliases.py:37: in test_group_nested_subgroup_aliases_and_add_command\n    @root.group(aliases=[\"db\"])\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc\\click\\core.py:1470: in decorator\n    self.add_command(cmd, aliases=aliases)\nsrc\\click\\core.py:1370: in add_command\n    raise ValueError(f'Command name {name!r} conflicts with an existing alias.')\nE   ValueError: Command name 'database' conflicts with an existing alias.\n________________ test_group_alias_collisions_raise_value_error ________________\ntests\\test_feature_click_group_command_aliases.py:66: in test_group_alias_collisions_raise_value_error\n    @cli.command(aliases=[\"b\"])\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc\\click\\core.py:1426: in decorator\n    self.add_command(cmd, aliases=aliases)\nsrc\\click\\core.py:1370: in add_command\n    raise ValueError(f'Command name {name!r} conflicts with an existing alias.')\nE   ValueError: Command name 'build' conflicts with an existing alias.\n=========================== short test summary info ===========================\nFAILED tests/test_feature_click_group_command_aliases.py::test_group_command_aliases_invocation_and_help\nFAILED tests/test_feature_click_group_command_aliases.py::test_group_nested_subgroup_aliases_and_add_command\nFAILED tests/test_feature_click_group_command_aliases.py::test_group_alias_collisions_raise_value_error\n3 failed in 0.81s"
+      },
+      {
+        "mutant_id": "M2",
+        "file_path": "src/click/core.py",
+        "mutation_type": "condition_negation",
+        "description": "Line 1865: negated `if` branch condition",
+        "killed": true,
+        "test_output": "FFF                                                                      [100%]\n================================== FAILURES ===================================\n_______________ test_group_command_aliases_invocation_and_help ________________\ntests\\test_feature_click_group_command_aliases.py:23: in test_group_command_aliases_invocation_and_help\n    assert res.exit_code == 0\nE   assert 2 == 0\nE    +  where 2 = <Result SystemExit(2)>.exit_code\n_____________ test_group_nested_subgroup_aliases_and_add_command ______________\ntests\\test_feature_click_group_command_aliases.py:53: in test_group_nested_subgroup_aliases_and_add_command\n    assert res1.exit_code == 0\nE   assert 2 == 0\nE    +  where 2 = <Result SystemExit(2)>.exit_code\n________________ test_group_alias_collisions_raise_value_error ________________\ntests\\test_feature_click_group_command_aliases.py:74: in test_group_alias_collisions_raise_value_error\n    with pytest.raises(ValueError):\n         ^^^^^^^^^^^^^^^^^^^^^^^^^\nE   Failed: DID NOT RAISE ValueError\n=========================== short test summary info ===========================\nFAILED tests/test_feature_click_group_command_aliases.py::test_group_command_aliases_invocation_and_help\nFAILED tests/test_feature_click_group_command_aliases.py::test_group_nested_subgroup_aliases_and_add_command\nFAILED tests/test_feature_click_group_command_aliases.py::test_group_alias_collisions_raise_value_error\n3 failed in 0.41s"
+      },
+      {
+        "mutant_id": "M3",
+        "file_path": "src/click/core.py",
+        "mutation_type": "return_none",
+        "description": "Line 1996: replaced return expression with None",
+        "killed": true,
+        "test_output": "FF.                                                                      [100%]\n================================== FAILURES ===================================\n_______________ test_group_command_aliases_invocation_and_help ________________\ntests\\test_feature_click_group_command_aliases.py:23: in test_group_command_aliases_invocation_and_help\n    assert res.exit_code == 0\nE   assert 2 == 0\nE    +  where 2 = <Result SystemExit(2)>.exit_code\n_____________ test_group_nested_subgroup_aliases_and_add_command ______________\ntests\\test_feature_click_group_command_aliases.py:53: in test_group_nested_subgroup_aliases_and_add_command\n    assert res1.exit_code == 0\nE   assert 2 == 0\nE    +  where 2 = <Result SystemExit(2)>.exit_code\n=========================== short test summary info ===========================\nFAILED tests/test_feature_click_group_command_aliases.py::test_group_command_aliases_invocation_and_help\nFAILED tests/test_feature_click_group_command_aliases.py::test_group_nested_subgroup_aliases_and_add_command\n2 failed, 1 passed in 0.37s"
+      },
+      {
+        "mutant_id": "M4",
+        "file_path": "src/click/core.py",
+        "mutation_type": "condition_negation",
+        "description": "Line 2011: negated `if` branch condition",
+        "killed": true,
+        "test_output": "F..                                                                      [100%]\n================================== FAILURES ===================================\n_______________ test_group_command_aliases_invocation_and_help ________________\ntests\\test_feature_click_group_command_aliases.py:28: in test_group_command_aliases_invocation_and_help\n    assert \"deploy (d, dep)\" in help_res.output\nE   AssertionError: assert 'deploy (d, dep)' in 'Usage: cli [OPTIONS] COMMAND [ARGS]...\\n\\nOptions:\\n  --help  Show this message and exit.\\n'\nE    +  where 'Usage: cli [OPTIONS] COMMAND [ARGS]...\\n\\nOptions:\\n  --help  Show this message and exit.\\n' = <Result okay>.output\n=========================== short test summary info ===========================\nFAILED tests/test_feature_click_group_command_aliases.py::test_group_command_aliases_invocation_and_help\n1 failed, 2 passed in 0.38s"
+      },
+      {
+        "mutant_id": "M5",
+        "file_path": "src/click/core.py",
+        "mutation_type": "boolop_flip",
+        "description": "Line 1858: swapped boolean operator and/or",
+        "killed": true,
+        "test_output": "FFF                                                                      [100%]\n================================== FAILURES ===================================\n_______________ test_group_command_aliases_invocation_and_help ________________\ntests\\test_feature_click_group_command_aliases.py:10: in test_group_command_aliases_invocation_and_help\n    @cli.command(aliases=[\"d\", \"dep\"])\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc\\click\\core.py:1426: in decorator\n    self.add_command(cmd, aliases=aliases)\nsrc\\click\\core.py:1369: in add_command\n    if name in self._aliases or self._aliases[name] != name:\n                                ^^^^^^^^^^^^^^^^^^^\nE   KeyError: 'deploy'\n_____________ test_group_nested_subgroup_aliases_and_add_command ______________\ntests\\test_feature_click_group_command_aliases.py:37: in test_group_nested_subgroup_aliases_and_add_command\n    @root.group(aliases=[\"db\"])\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc\\click\\core.py:1470: in decorator\n    self.add_command(cmd, aliases=aliases)\nsrc\\click\\core.py:1369: in add_command\n    if name in self._aliases or self._aliases[name] != name:\n                                ^^^^^^^^^^^^^^^^^^^\nE   KeyError: 'database'\n________________ test_group_alias_collisions_raise_value_error ________________\ntests\\test_feature_click_group_command_aliases.py:66: in test_group_alias_collisions_raise_value_error\n    @cli.command(aliases=[\"b\"])\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc\\click\\core.py:1426: in decorator\n    self.add_command(cmd, aliases=aliases)\nsrc\\click\\core.py:1369: in add_command\n    if name in self._aliases or self._aliases[name] != name:\n                                ^^^^^^^^^^^^^^^^^^^\nE   KeyError: 'build'\n=========================== short test summary info ===========================\nFAILED tests/test_feature_click_group_command_aliases.py::test_group_command_aliases_invocation_and_help\nFAILED tests/test_feature_click_group_command_aliases.py::test_group_nested_subgroup_aliases_and_add_command\nFAILED tests/test_feature_click_group_command_aliases.py::test_group_alias_collisions_raise_value_error\n3 failed in 10.60s"
+      }
+    ]
+  },
+  {
+    "task_slug": "click-number-range-step",
+    "total_mutants": 5,
+    "killed_mutants": 5,
+    "survived_mutants": 0,
+    "kill_rate": 1.0,
+    "passed": true,
+    "cases": [
+      {
+        "mutant_id": "M1",
+        "file_path": "src/click/types.py",
+        "mutation_type": "condition_negation",
+        "description": "Line 433: negated `if` branch condition",
+        "killed": true,
+        "test_output": "FFF                                                                      [100%]\n================================== FAILURES ===================================\n_______________________ test_int_range_step_validation ________________________\ntests\\test_feature_click_number_range_step.py:6: in test_int_range_step_validation\n    r = click.IntRange(min=2, max=10, step=2)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc\\click\\types.py:321: in __init__\n    raise ValueError(\"'step' must be a positive number.\")\nE   ValueError: 'step' must be a positive number.\n________________________ test_int_range_step_clamping _________________________\ntests\\test_feature_click_number_range_step.py:19: in test_int_range_step_clamping\n    r = click.IntRange(min=0, max=10, step=3, clamp=True)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc\\click\\types.py:321: in __init__\n    raise ValueError(\"'step' must be a positive number.\")\nE   ValueError: 'step' must be a positive number.\n___________________ test_float_range_step_and_invalid_step ____________________\ntests\\test_feature_click_number_range_step.py:39: in test_float_range_step_and_invalid_step\n    r = click.FloatRange(min=0.0, max=1.0, step=0.25)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc\\click\\types.py:499: in __init__\n    super().__init__(min=min, max=max, min_open=min_open, max_open=max_open, clamp=clamp, step=step)\nsrc\\click\\types.py:321: in __init__\n    raise ValueError(\"'step' must be a positive number.\")\nE   ValueError: 'step' must be a positive number.\n=========================== short test summary info ===========================\nFAILED tests/test_feature_click_number_range_step.py::test_int_range_step_validation\nFAILED tests/test_feature_click_number_range_step.py::test_int_range_step_clamping\nFAILED tests/test_feature_click_number_range_step.py::test_float_range_step_and_invalid_step\n3 failed in 0.45s"
+      },
+      {
+        "mutant_id": "M2",
+        "file_path": "src/click/types.py",
+        "mutation_type": "condition_negation",
+        "description": "Line 451: negated `if` branch condition",
+        "killed": true,
+        "test_output": "F..                                                                      [100%]\n================================== FAILURES ===================================\n_______________________ test_int_range_step_validation ________________________\ntests\\test_feature_click_number_range_step.py:15: in test_int_range_step_validation\n    assert r.to_info_dict()[\"step\"] == 2\n           ^^^^^^^^^^^^^^^^^^^^^^^^\nE   KeyError: 'step'\n=========================== short test summary info ===========================\nFAILED tests/test_feature_click_number_range_step.py::test_int_range_step_validation\n1 failed, 2 passed in 0.35s"
+      },
+      {
+        "mutant_id": "M3",
+        "file_path": "src/click/types.py",
+        "mutation_type": "condition_negation",
+        "description": "Line 456: negated `if` branch condition",
+        "killed": true,
+        "test_output": ".F.                                                                      [100%]\n================================== FAILURES ===================================\n________________________ test_int_range_step_clamping _________________________\ntests\\test_feature_click_number_range_step.py:26: in test_int_range_step_clamping\n    assert r_open.convert(\"0\", None, None) == 3\nE   AssertionError: assert 0 == 3\nE    +  where 0 = convert('0', None, None)\nE    +    where convert = <IntRange 0<x<10, step=3 clamped>.convert\n=========================== short test summary info ===========================\nFAILED tests/test_feature_click_number_range_step.py::test_int_range_step_clamping\n1 failed, 2 passed in 0.36s"
+      },
+      {
+        "mutant_id": "M4",
+        "file_path": "src/click/types.py",
+        "mutation_type": "condition_negation",
+        "description": "Line 459: negated `if` branch condition",
+        "killed": true,
+        "test_output": ".F.                                                                      [100%]\n================================== FAILURES ===================================\n________________________ test_int_range_step_clamping _________________________\ntests\\test_feature_click_number_range_step.py:34: in test_int_range_step_clamping\n    with pytest.raises(click.BadParameter):\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   Failed: DID NOT RAISE BadParameter\n=========================== short test summary info ===========================\nFAILED tests/test_feature_click_number_range_step.py::test_int_range_step_clamping\n1 failed, 2 passed in 0.35s"
+      },
+      {
+        "mutant_id": "M5",
+        "file_path": "src/click/types.py",
+        "mutation_type": "return_none",
+        "description": "Line 462: replaced return expression with None",
+        "killed": true,
+        "test_output": ".F.                                                                      [100%]\n================================== FAILURES ===================================\n________________________ test_int_range_step_clamping _________________________\ntests\\test_feature_click_number_range_step.py:20: in test_int_range_step_clamping\n    assert r.convert(\"-5\", None, None) == 0\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc\\click\\types.py:408: in convert\n    self.fail(_('{value} has no valid step in the range {range}.').format(value=rv, range=self._describe_range()), param, ctx)\nsrc\\click\\types.py:107: in fail\n    raise BadParameter(message, ctx=ctx, param=param)\nE   click.exceptions.BadParameter: 0 has no valid step in the range 0<=x<=10, step=3.\n=========================== short test summary info ===========================\nFAILED tests/test_feature_click_number_range_step.py::test_int_range_step_clamping\n1 failed, 2 passed in 0.36s"
+      }
+    ]
+  },
+  {
+    "task_slug": "click-option-help-section-grouping",
+    "total_mutants": 5,
+    "killed_mutants": 5,
+    "survived_mutants": 0,
+    "kill_rate": 1.0,
+    "passed": true,
+    "cases": [
+      {
+        "mutant_id": "M1",
+        "file_path": "src/click/core.py",
+        "mutation_type": "condition_negation",
+        "description": "Line 1405: negated `if` branch condition",
+        "killed": true,
+        "test_output": "FF                                                                       [100%]\n================================== FAILURES ===================================\n_____________ test_option_help_section_grouping_order_and_hidden ______________\ntests\\test_feature_click_option_help_section_grouping.py:22: in test_option_help_section_grouping_order_and_hidden\n    assert out.index(\"Options:\") < out.index(\"Network Options:\") < out.index(\"Auth Options:\")\nE   AssertionError: assert 32 < 24\nE    +  where 32 = <built-in method index of str object at 0x000001F2E6655D70>('Options:')\nE    +    where <built-in method index of str object at 0x000001F2E6655D70> = 'Usage: serve [OPTIONS]\\n\\nNetwork Options:\\n  --host TEXT     Server host.\\n  --port INTEGER  Server port.\\n\\nAuth Options:\\n  --token TEXT  API token.\\n'.index\nE    +  and   24 = <built-in method index of str object at 0x000001F2E6655D70>('Network Options:')\nE    +    where <built-in method index of str object at 0x000001F2E6655D70> = 'Usage: serve [OPTIONS]\\n\\nNetwork Options:\\n  --host TEXT     Server host.\\n  --port INTEGER  Server port.\\n\\nAuth Options:\\n  --token TEXT  API token.\\n'.index\n________________ test_option_help_section_only_custom_sections ________________\ntests\\test_feature_click_option_help_section_grouping.py:39: in test_option_help_section_only_custom_sections\n    help_text = dump.get_help(ctx)\n                ^^^^^^^^^^^^^^^^^^\nsrc\\click\\core.py:1000: in get_help\n    self.format_help(ctx, formatter)\nsrc\\click\\core.py:1031: in format_help\n    self.format_options(ctx, formatter)\nsrc\\click\\core.py:1068: in format_options\n    formatter.write_dl(grouped[section_name])\n                       ^^^^^^^^^^^^^^^^^^^^^\nE   KeyError: 'Options'\n=========================== short test summary info ===========================\nFAILED tests/test_feature_click_option_help_section_grouping.py::test_option_help_section_grouping_order_and_hidden\nFAILED tests/test_feature_click_option_help_section_grouping.py::test_option_help_section_only_custom_sections\n2 failed in 0.41s"
+      },
+      {
+        "mutant_id": "M2",
+        "file_path": "src/click/core.py",
+        "mutation_type": "condition_negation",
+        "description": "Line 2659: negated `if` branch condition",
+        "killed": true,
+        "test_output": "F.                                                                       [100%]\n================================== FAILURES ===================================\n_____________ test_option_help_section_grouping_order_and_hidden ______________\ntests\\test_feature_click_option_help_section_grouping.py:28: in test_option_help_section_grouping_order_and_hidden\n    assert host_info[\"help_section\"] == \"Network Options\"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\nE   KeyError: 'help_section'\n=========================== short test summary info ===========================\nFAILED tests/test_feature_click_option_help_section_grouping.py::test_option_help_section_grouping_order_and_hidden\n1 failed, 1 passed in 0.31s"
+      },
+      {
+        "mutant_id": "M3",
+        "file_path": "src/click/core.py",
+        "mutation_type": "condition_negation",
+        "description": "Line 1395: negated `if` branch condition",
+        "killed": true,
+        "test_output": "FF                                                                       [100%]\n================================== FAILURES ===================================\n_____________ test_option_help_section_grouping_order_and_hidden ______________\ntests\\test_feature_click_option_help_section_grouping.py:16: in test_option_help_section_grouping_order_and_hidden\n    assert res.exit_code == 0\nE   assert 1 == 0\nE    +  where 1 = <Result TypeError(\"'NoneType' object is not iterable\")>.exit_code\n________________ test_option_help_section_only_custom_sections ________________\ntests\\test_feature_click_option_help_section_grouping.py:42: in test_option_help_section_only_custom_sections\n    assert \"Output Options:\" in headings\nE   AssertionError: assert 'Output Options:' in ['Usage:  [OPTIONS]']\n=========================== short test summary info ===========================\nFAILED tests/test_feature_click_option_help_section_grouping.py::test_option_help_section_grouping_order_and_hidden\nFAILED tests/test_feature_click_option_help_section_grouping.py::test_option_help_section_only_custom_sections\n2 failed in 0.31s"
+      },
+      {
+        "mutant_id": "M4",
+        "file_path": "src/click/core.py",
+        "mutation_type": "condition_negation",
+        "description": "Line 1398: negated `if` branch condition",
+        "killed": true,
+        "test_output": "FF                                                                       [100%]\n================================== FAILURES ===================================\n_____________ test_option_help_section_grouping_order_and_hidden ______________\ntests\\test_feature_click_option_help_section_grouping.py:16: in test_option_help_section_grouping_order_and_hidden\n    assert res.exit_code == 0\nE   AssertionError: assert 1 == 0\nE    +  where 1 = <Result KeyError('Network Options')>.exit_code\n________________ test_option_help_section_only_custom_sections ________________\ntests\\test_feature_click_option_help_section_grouping.py:39: in test_option_help_section_only_custom_sections\n    help_text = dump.get_help(ctx)\n                ^^^^^^^^^^^^^^^^^^\nsrc\\click\\core.py:1000: in get_help\n    self.format_help(ctx, formatter)\nsrc\\click\\core.py:1031: in format_help\n    self.format_options(ctx, formatter)\nsrc\\click\\core.py:1061: in format_options\n    grouped[section].append(rv)\n    ^^^^^^^^^^^^^^^^\nE   KeyError: 'Output Options'\n=========================== short test summary info ===========================\nFAILED tests/test_feature_click_option_help_section_grouping.py::test_option_help_section_grouping_order_and_hidden\nFAILED tests/test_feature_click_option_help_section_grouping.py::test_option_help_section_only_custom_sections\n2 failed in 0.42s"
+      },
+      {
+        "mutant_id": "M5",
+        "file_path": "src/click/core.py",
+        "mutation_type": "comparison_inversion",
+        "description": "Line 1405: inverted In comparison",
+        "killed": true,
+        "test_output": "FF                                                                       [100%]\n================================== FAILURES ===================================\n_____________ test_option_help_section_grouping_order_and_hidden ______________\ntests\\test_feature_click_option_help_section_grouping.py:22: in test_option_help_section_grouping_order_and_hidden\n    assert out.index(\"Options:\") < out.index(\"Network Options:\") < out.index(\"Auth Options:\")\nE   AssertionError: assert 32 < 24\nE    +  where 32 = <built-in method index of str object at 0x00000190EF1F5D70>('Options:')\nE    +    where <built-in method index of str object at 0x00000190EF1F5D70> = 'Usage: serve [OPTIONS]\\n\\nNetwork Options:\\n  --host TEXT     Server host.\\n  --port INTEGER  Server port.\\n\\nAuth Options:\\n  --token TEXT  API token.\\n'.index\nE    +  and   24 = <built-in method index of str object at 0x00000190EF1F5D70>('Network Options:')\nE    +    where <built-in method index of str object at 0x00000190EF1F5D70> = 'Usage: serve [OPTIONS]\\n\\nNetwork Options:\\n  --host TEXT     Server host.\\n  --port INTEGER  Server port.\\n\\nAuth Options:\\n  --token TEXT  API token.\\n'.index\n________________ test_option_help_section_only_custom_sections ________________\ntests\\test_feature_click_option_help_section_grouping.py:39: in test_option_help_section_only_custom_sections\n    help_text = dump.get_help(ctx)\n                ^^^^^^^^^^^^^^^^^^\nsrc\\click\\core.py:1000: in get_help\n    self.format_help(ctx, formatter)\nsrc\\click\\core.py:1031: in format_help\n    self.format_options(ctx, formatter)\nsrc\\click\\core.py:1068: in format_options\n    formatter.write_dl(grouped[section_name])\n                       ^^^^^^^^^^^^^^^^^^^^^\nE   KeyError: 'Options'\n=========================== short test summary info ===========================\nFAILED tests/test_feature_click_option_help_section_grouping.py::test_option_help_section_grouping_order_and_hidden\nFAILED tests/test_feature_click_option_help_section_grouping.py::test_option_help_section_only_custom_sections\n2 failed in 0.42s"
+      }
+    ]
+  },
+  {
+    "task_slug": "click-option-mutual-exclusion",
+    "total_mutants": 5,
+    "killed_mutants": 5,
+    "survived_mutants": 0,
+    "kill_rate": 1.0,
+    "passed": true,
+    "cases": [
+      {
+        "mutant_id": "M1",
+        "file_path": "src/click/core.py",
+        "mutation_type": "condition_negation",
+        "description": "Line 1428: negated `if` branch condition",
+        "killed": true,
+        "test_output": "FFF                                                                      [100%]\n================================== FAILURES ===================================\n______________ test_option_conflicts_with_and_default_not_active ______________\ntests\\test_feature_click_option_mutual_exclusion.py:19: in test_option_conflicts_with_and_default_not_active\n    assert bad_res.exit_code == 2\nE   assert 0 == 2\nE    +  where 0 = <Result okay>.exit_code\n______________ test_option_requires_constraint_order_independent ______________\ntests\\test_feature_click_option_mutual_exclusion.py:32: in test_option_requires_constraint_order_independent\n    assert fail_res.exit_code == 2\nE   assert 0 == 2\nE    +  where 0 = <Result okay>.exit_code\n____________ test_option_constraints_respect_envvar_and_info_dict _____________\ntests\\test_feature_click_option_mutual_exclusion.py:49: in test_option_constraints_respect_envvar_and_info_dict\n    assert bad_res.exit_code == 2\nE   assert 0 == 2\nE    +  where 0 = <Result okay>.exit_code\n=========================== short test summary info ===========================\nFAILED tests/test_feature_click_option_mutual_exclusion.py::test_option_conflicts_with_and_default_not_active\nFAILED tests/test_feature_click_option_mutual_exclusion.py::test_option_requires_constraint_order_independent\nFAILED tests/test_feature_click_option_mutual_exclusion.py::test_option_constraints_respect_envvar_and_info_dict\n3 failed in 0.38s"
+      },
+      {
+        "mutant_id": "M2",
+        "file_path": "src/click/core.py",
+        "mutation_type": "condition_negation",
+        "description": "Line 2689: negated `if` branch condition",
+        "killed": true,
+        "test_output": "..F                                                                      [100%]\n================================== FAILURES ===================================\n____________ test_option_constraints_respect_envvar_and_info_dict _____________\ntests\\test_feature_click_option_mutual_exclusion.py:55: in test_option_constraints_respect_envvar_and_info_dict\n    assert token_info[\"conflicts_with\"] == [\"username\"]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   KeyError: 'conflicts_with'\n=========================== short test summary info ===========================\nFAILED tests/test_feature_click_option_mutual_exclusion.py::test_option_constraints_respect_envvar_and_info_dict\n1 failed, 2 passed in 0.28s"
+      },
+      {
+        "mutant_id": "M3",
+        "file_path": "src/click/core.py",
+        "mutation_type": "condition_negation",
+        "description": "Line 2691: negated `if` branch condition",
+        "killed": true,
+        "test_output": "..F                                                                      [100%]\n================================== FAILURES ===================================\n____________ test_option_constraints_respect_envvar_and_info_dict _____________\ntests\\test_feature_click_option_mutual_exclusion.py:56: in test_option_constraints_respect_envvar_and_info_dict\n    assert \"requires\" not in token_info\nE   AssertionError: assert 'requires' not in {'name': 'token', 'param_type_name': 'option', 'opts': ['--token'], 'secondary_opts': [], ...}\n=========================== short test summary info ===========================\nFAILED tests/test_feature_click_option_mutual_exclusion.py::test_option_constraints_respect_envvar_and_info_dict\n1 failed, 2 passed in 0.33s"
+      },
+      {
+        "mutant_id": "M4",
+        "file_path": "src/click/core.py",
+        "mutation_type": "condition_negation",
+        "description": "Line 1445: negated `if` branch condition",
+        "killed": true,
+        "test_output": "FFF                                                                      [100%]\n================================== FAILURES ===================================\n______________ test_option_conflicts_with_and_default_not_active ______________\ntests\\test_feature_click_option_mutual_exclusion.py:19: in test_option_conflicts_with_and_default_not_active\n    assert bad_res.exit_code == 2\nE   assert 0 == 2\nE    +  where 0 = <Result okay>.exit_code\n______________ test_option_requires_constraint_order_independent ______________\ntests\\test_feature_click_option_mutual_exclusion.py:32: in test_option_requires_constraint_order_independent\n    assert fail_res.exit_code == 2\nE   assert 0 == 2\nE    +  where 0 = <Result okay>.exit_code\n____________ test_option_constraints_respect_envvar_and_info_dict _____________\ntests\\test_feature_click_option_mutual_exclusion.py:49: in test_option_constraints_respect_envvar_and_info_dict\n    assert bad_res.exit_code == 2\nE   assert 0 == 2\nE    +  where 0 = <Result okay>.exit_code\n=========================== short test summary info ===========================\nFAILED tests/test_feature_click_option_mutual_exclusion.py::test_option_conflicts_with_and_default_not_active\nFAILED tests/test_feature_click_option_mutual_exclusion.py::test_option_requires_constraint_order_independent\nFAILED tests/test_feature_click_option_mutual_exclusion.py::test_option_constraints_respect_envvar_and_info_dict\n3 failed in 0.86s"
+      },
+      {
+        "mutant_id": "M5",
+        "file_path": "src/click/core.py",
+        "mutation_type": "condition_negation",
+        "description": "Line 1447: negated `if` branch condition",
+        "killed": true,
+        "test_output": "FFF                                                                      [100%]\n================================== FAILURES ===================================\n______________ test_option_conflicts_with_and_default_not_active ______________\ntests\\test_feature_click_option_mutual_exclusion.py:14: in test_option_conflicts_with_and_default_not_active\n    assert ok_res.exit_code == 0\nE   assert 2 == 0\nE    +  where 2 = <Result SystemExit(2)>.exit_code\n______________ test_option_requires_constraint_order_independent ______________\ntests\\test_feature_click_option_mutual_exclusion.py:32: in test_option_requires_constraint_order_independent\n    assert fail_res.exit_code == 2\nE   assert 0 == 2\nE    +  where 0 = <Result okay>.exit_code\n____________ test_option_constraints_respect_envvar_and_info_dict _____________\ntests\\test_feature_click_option_mutual_exclusion.py:49: in test_option_constraints_respect_envvar_and_info_dict\n    assert bad_res.exit_code == 2\nE   assert 0 == 2\nE    +  where 0 = <Result okay>.exit_code\n=========================== short test summary info ===========================\nFAILED tests/test_feature_click_option_mutual_exclusion.py::test_option_conflicts_with_and_default_not_active\nFAILED tests/test_feature_click_option_mutual_exclusion.py::test_option_requires_constraint_order_independent\nFAILED tests/test_feature_click_option_mutual_exclusion.py::test_option_constraints_respect_envvar_and_info_dict\n3 failed in 1.00s"
+      }
+    ]
+  },
+  {
+    "task_slug": "click-prompt-max-retries",
+    "total_mutants": 5,
+    "killed_mutants": 4,
+    "survived_mutants": 1,
+    "kill_rate": 0.8,
+    "passed": true,
+    "cases": [
+      {
+        "mutant_id": "M1",
+        "file_path": "src/click/termui.py",
+        "mutation_type": "condition_negation",
+        "description": "Line 150: negated `if` branch condition",
+        "killed": true,
+        "test_output": "FF                                                                       [100%]\n================================== FAILURES ===================================\n_________ test_prompt_max_retries_exceeded_and_succeeds_within_limit __________\ntests\\test_feature_click_prompt_max_retries.py:14: in test_prompt_max_retries_exceeded_and_succeeds_within_limit\n    assert fail_res.exit_code == 2\nE   assert 1 == 2\nE    +  where 1 = <Result ValueError(\"'max_retries' must be at least 1.\")>.exit_code\n_________________ test_confirm_and_option_prompt_max_retries __________________\ntests\\test_feature_click_prompt_max_retries.py:31: in test_confirm_and_option_prompt_max_retries\n    assert res.exit_code == 2\nE   assert 1 == 2\nE    +  where 1 = <Result ValueError(\"'max_retries' must be at least 1.\")>.exit_code\n=========================== short test summary info ===========================\nFAILED tests/test_feature_click_prompt_max_retries.py::test_prompt_max_retries_exceeded_and_succeeds_within_limit\nFAILED tests/test_feature_click_prompt_max_retries.py::test_confirm_and_option_prompt_max_retries\n2 failed in 0.38s"
+      },
+      {
+        "mutant_id": "M2",
+        "file_path": "src/click/termui.py",
+        "mutation_type": "condition_negation",
+        "description": "Line 231: negated `if` branch condition",
+        "killed": true,
+        "test_output": ".F                                                                       [100%]\n================================== FAILURES ===================================\n_________________ test_confirm_and_option_prompt_max_retries __________________\ntests\\test_feature_click_prompt_max_retries.py:40: in test_confirm_and_option_prompt_max_retries\n    assert res_c.exit_code == 2\nE   assert 1 == 2\nE    +  where 1 = <Result ValueError(\"'max_retries' must be at least 1.\")>.exit_code\n=========================== short test summary info ===========================\nFAILED tests/test_feature_click_prompt_max_retries.py::test_confirm_and_option_prompt_max_retries\n1 failed, 1 passed in 0.44s"
+      },
+      {
+        "mutant_id": "M3",
+        "file_path": "src/click/termui.py",
+        "mutation_type": "boolop_flip",
+        "description": "Line 150: swapped boolean operator and/or",
+        "killed": true,
+        "test_output": "FF                                                                       [100%]\n================================== FAILURES ===================================\n_________ test_prompt_max_retries_exceeded_and_succeeds_within_limit __________\ntests\\test_feature_click_prompt_max_retries.py:14: in test_prompt_max_retries_exceeded_and_succeeds_within_limit\n    assert fail_res.exit_code == 2\nE   assert 1 == 2\nE    +  where 1 = <Result ValueError(\"'max_retries' must be at least 1.\")>.exit_code\n_________________ test_confirm_and_option_prompt_max_retries __________________\ntests\\test_feature_click_prompt_max_retries.py:31: in test_confirm_and_option_prompt_max_retries\n    assert res.exit_code == 2\nE   assert 1 == 2\nE    +  where 1 = <Result ValueError(\"'max_retries' must be at least 1.\")>.exit_code\n=========================== short test summary info ===========================\nFAILED tests/test_feature_click_prompt_max_retries.py::test_prompt_max_retries_exceeded_and_succeeds_within_limit\nFAILED tests/test_feature_click_prompt_max_retries.py::test_confirm_and_option_prompt_max_retries\n2 failed in 0.43s"
+      },
+      {
+        "mutant_id": "M4",
+        "file_path": "src/click/termui.py",
+        "mutation_type": "raise_removal",
+        "description": "Line 151: suppressed exception raise",
+        "killed": true,
+        "test_output": ".F                                                                       [100%]\n================================== FAILURES ===================================\n_________________ test_confirm_and_option_prompt_max_retries __________________\ntests\\test_feature_click_prompt_max_retries.py:44: in test_confirm_and_option_prompt_max_retries\n    click.prompt(\"X\", max_retries=0)\nsrc\\click\\termui.py:104: in prompt\n    value = prompt_func(prompt)\n            ^^^^^^^^^^^^^^^^^^^\nsrc\\click\\termui.py:87: in prompt_func\n    return f(' ')\n           ^^^^^^\n..\\..\\..\\Programs\\Python\\Python313\\Lib\\site-packages\\_pytest\\capture.py:229: in read\n    raise OSError(\nE   OSError: pytest: reading from stdin while output is captured!  Consider using `-s`.\n---------------------------- Captured stdout call -----------------------------\nX: \n=========================== short test summary info ===========================\nFAILED tests/test_feature_click_prompt_max_retries.py::test_confirm_and_option_prompt_max_retries\n1 failed, 1 passed in 0.43s"
+      },
+      {
+        "mutant_id": "M5",
+        "file_path": "src/click/termui.py",
+        "mutation_type": "condition_negation",
+        "description": "Line 196: negated `if` branch condition",
+        "killed": false,
+        "test_output": "..                                                                       [100%]\n2 passed in 0.12s"
+      }
+    ]
+  }
+]

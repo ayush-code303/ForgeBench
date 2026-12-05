@@ -1,0 +1,66 @@
+=== REGRESSION (PASS EXPECTED) ok=True ===
+........................................................................ [ 11%]
+...................................x.................................... [ 22%]
+........................................................................ [ 33%]
+........................................................................ [ 44%]
+........................................................................ [ 55%]
+........................................................................ [ 66%]
+..............ss..........................s............................. [ 77%]
+.................................................s...................... [ 88%]
+...................s.................s.......sssss...................... [ 99%]
+.                                                                        [100%]
+============================== warnings summary ===============================
+..\..\..\Programs\Python\Python313\Lib\site-packages\_pytest\python.py:144
+  C:\Users\Ayush\AppData\Local\Programs\Python\Python313\Lib\site-packages\_pytest\python.py:144: PytestRemovedIn10Warning: Passing a non-Collection iterable to parametrize is deprecated.
+  Test: tests/test_basic.py::test_boolean_conversion, argvalues type: chain
+  Please convert to a list or tuple.
+  See https://docs.pytest.org/en/stable/deprecations.html#parametrize-iterators
+    metafunc.parametrize(*marker.args, **marker.kwargs, _param_mark=marker)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+637 passed, 11 skipped, 1 deselected, 1 xfailed, 1 warning in 9.35s
+
+=== FEATURE (FAIL EXPECTED) ok=False ===
+FFF                                                                      [100%]
+================================== FAILURES ===================================
+_______________ test_group_command_aliases_invocation_and_help ________________
+tests\test_feature_click_group_command_aliases.py:10: in test_group_command_aliases_invocation_and_help
+    @cli.command(aliases=["d", "dep"])
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\click\core.py:1894: in decorator
+    cmd: Command = command(*args, **kwargs)(f)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\click\decorators.py:234: in decorator
+    cmd = cls(
+E   TypeError: Command.__init__() got an unexpected keyword argument 'aliases'
+_____________ test_group_nested_subgroup_aliases_and_add_command ______________
+tests\test_feature_click_group_command_aliases.py:37: in test_group_nested_subgroup_aliases_and_add_command
+    @root.group(aliases=["db"])
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\click\core.py:1946: in decorator
+    cmd: Group = group(*args, **kwargs)(f)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+src\click\decorators.py:234: in decorator
+    cmd = cls(
+src\click\core.py:1834: in __init__
+    super().__init__(name, **attrs)
+src\click\core.py:1520: in __init__
+    super().__init__(name, **attrs)
+E   TypeError: Command.__init__() got an unexpected keyword argument 'aliases'
+________________ test_group_alias_collisions_raise_value_error ________________
+tests\test_feature_click_group_command_aliases.py:66: in test_group_alias_collisions_raise_value_error
+    @cli.command(aliases=["b"])
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\click\core.py:1894: in decorator
+    cmd: Command = command(*args, **kwargs)(f)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\click\decorators.py:234: in decorator
+    cmd = cls(
+E   TypeError: Command.__init__() got an unexpected keyword argument 'aliases'
+=========================== short test summary info ===========================
+FAILED tests/test_feature_click_group_command_aliases.py::test_group_command_aliases_invocation_and_help
+FAILED tests/test_feature_click_group_command_aliases.py::test_group_nested_subgroup_aliases_and_add_command
+FAILED tests/test_feature_click_group_command_aliases.py::test_group_alias_collisions_raise_value_error
+3 failed in 0.71s
+
+computed_reward=0.0

@@ -1,0 +1,50 @@
+{
+  "task_slug": "click-choice-suggest-closest",
+  "total_mutants": 5,
+  "killed_mutants": 4,
+  "survived_mutants": 1,
+  "kill_rate": 0.8,
+  "passed": true,
+  "cases": [
+    {
+      "mutant_id": "M1",
+      "file_path": "src/click/types.py",
+      "mutation_type": "condition_negation",
+      "description": "Line 253: negated `if` branch condition",
+      "killed": true,
+      "test_output": "FFFFF                                                                    [100%]\n================================== FAILURES ===================================\n______________________ test_choice_suggest_single_match _______________________\ntests\\test_feature_click_choice_suggest_closest.py:7: in test_choice_suggest_single_match\n    @click.option(\"--env\", type=click.Choice([\"production\", \"staging\", \"development\"], suggest_closest=True))\n                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc\\click\\types.py:204: in __init__\n    raise ValueError(\"'suggestion_cutoff' must be in the range (0.0, 1.0].\")\nE   ValueError: 'suggestion_cutoff' must be in the range (0.0, 1.0].\n____________________ test_choice_suggest_multiple_matches _____________________\ntests\\test_feature_click_choice_suggest_closest.py:19: in test_choice_suggest_multiple_matches\n    @click.option(\"--mode\", type=click.Choice([\"fast\", \"faster\", \"fastest\", \"slow\"], suggest_closest=True, suggestion_cutoff=0.5))\n                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc\\click\\types.py:204: in __init__\n    raise ValueError(\"'suggestion_cutoff' must be in the range (0.0, 1.0].\")\nE   ValueError: 'suggestion_cutoff' must be in the range (0.0, 1.0].\n________ test_choice_suggest_case_insensitive_preserves_original_case _________\ntests\\test_feature_click_choice_suggest_closest.py:33: in test_choice_suggest_case_insensitive_preserves_original_case\n    @click.option(\"--format\", \"fmt\", type=click.Choice([\"JSON\", \"YAML\", \"TOML\"], case_sensitive=False, suggest_closest=True))\n                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc\\click\\types.py:204: in __init__\n    raise ValueError(\"'suggestion_cutoff' must be in the range (0.0, 1.0].\")\nE   ValueError: 'suggestion_cutoff' must be in the range (0.0, 1.0].\n____________ test_choice_suggest_disabled_by_default_and_no_match _____________\ntests\\test_feature_click_choice_suggest_closest.py:44: in test_choice_suggest_disabled_by_default_and_no_match\n    c_default = click.Choice([\"alpha\", \"beta\"])\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc\\click\\types.py:204: in __init__\n    raise ValueError(\"'suggestion_cutoff' must be in the range (0.0, 1.0].\")\nE   ValueError: 'suggestion_cutoff' must be in the range (0.0, 1.0].\n_____________ test_choice_suggest_cutoff_validation_and_info_dict _____________\ntests\\test_feature_click_choice_suggest_closest.py:56: in test_choice_suggest_cutoff_validation_and_info_dict\n    with pytest.raises(ValueError):\n         ^^^^^^^^^^^^^^^^^^^^^^^^^\nE   Failed: DID NOT RAISE ValueError\n=========================== short test summary info ===========================\nFAILED tests/test_feature_click_choice_suggest_closest.py::test_choice_suggest_single_match\nFAILED tests/test_feature_click_choice_suggest_closest.py::test_choice_suggest_multiple_matches\nFAILED tests/test_feature_click_choice_suggest_closest.py::test_choice_suggest_case_insensitive_preserves_original_case\nFAILED tests/test_feature_click_choice_suggest_closest.py::test_choice_suggest_disabled_by_default_and_no_match\nFAILED tests/test_feature_click_choice_suggest_closest.py::test_choice_suggest_cutoff_validation_and_info_dict\n5 failed in 0.52s"
+    },
+    {
+      "mutant_id": "M2",
+      "file_path": "src/click/types.py",
+      "mutation_type": "condition_negation",
+      "description": "Line 264: negated `if` branch condition",
+      "killed": true,
+      "test_output": "....F                                                                    [100%]\n================================== FAILURES ===================================\n_____________ test_choice_suggest_cutoff_validation_and_info_dict _____________\ntests\\test_feature_click_choice_suggest_closest.py:63: in test_choice_suggest_cutoff_validation_and_info_dict\n    assert info[\"suggest_closest\"] is True\n           ^^^^^^^^^^^^^^^^^^^^^^^\nE   KeyError: 'suggest_closest'\n=========================== short test summary info ===========================\nFAILED tests/test_feature_click_choice_suggest_closest.py::test_choice_suggest_cutoff_validation_and_info_dict\n1 failed, 4 passed in 0.35s"
+    },
+    {
+      "mutant_id": "M3",
+      "file_path": "src/click/types.py",
+      "mutation_type": "condition_negation",
+      "description": "Line 316: negated `if` branch condition",
+      "killed": true,
+      "test_output": "FFFF.                                                                    [100%]\n================================== FAILURES ===================================\n______________________ test_choice_suggest_single_match _______________________\ntests\\test_feature_click_choice_suggest_closest.py:14: in test_choice_suggest_single_match\n    assert \"Did you mean 'production'?\" in res.output\nE   assert \"Did you mean 'production'?\" in \"Usage: cli [OPTIONS]\\nTry 'cli --help' for help.\\n\\nError: Invalid value for '--env': 'producton' is not one of 'production', 'staging', 'development'.\\n\"\nE    +  where \"Usage: cli [OPTIONS]\\nTry 'cli --help' for help.\\n\\nError: Invalid value for '--env': 'producton' is not one of 'production', 'staging', 'development'.\\n\" = <Result SystemExit(2)>.output\n____________________ test_choice_suggest_multiple_matches _____________________\ntests\\test_feature_click_choice_suggest_closest.py:26: in test_choice_suggest_multiple_matches\n    assert \"Did you mean one of:\" in res.output\nE   assert 'Did you mean one of:' in \"Usage: cli [OPTIONS]\\nTry 'cli --help' for help.\\n\\nError: Invalid value for '--mode': 'faste' is not one of 'fast', 'faster', 'fastest', 'slow'.\\n\"\nE    +  where \"Usage: cli [OPTIONS]\\nTry 'cli --help' for help.\\n\\nError: Invalid value for '--mode': 'faste' is not one of 'fast', 'faster', 'fastest', 'slow'.\\n\" = <Result SystemExit(2)>.output\n________ test_choice_suggest_case_insensitive_preserves_original_case _________\ntests\\test_feature_click_choice_suggest_closest.py:40: in test_choice_suggest_case_insensitive_preserves_original_case\n    assert \"Did you mean 'JSON'?\" in res.output\nE   assert \"Did you mean 'JSON'?\" in \"Usage: cli [OPTIONS]\\nTry 'cli --help' for help.\\n\\nError: Invalid value for '--format': 'jsn' is not one of 'JSON', 'YAML', 'TOML'.\\n\"\nE    +  where \"Usage: cli [OPTIONS]\\nTry 'cli --help' for help.\\n\\nError: Invalid value for '--format': 'jsn' is not one of 'JSON', 'YAML', 'TOML'.\\n\" = <Result SystemExit(2)>.output\n____________ test_choice_suggest_disabled_by_default_and_no_match _____________\ntests\\test_feature_click_choice_suggest_closest.py:47: in test_choice_suggest_disabled_by_default_and_no_match\n    assert \"Did you mean\" not in exc_info.value.message\nE   assert 'Did you mean' not in \"'alpa' is n...ean 'alpha'?\"\nE     \nE     'Did you mean' is contained here:\nE       'alpa' is not one of 'alpha', 'beta'. Did you mean 'alpha'?\nE     ?                                       ++++++++++++\n=========================== short test summary info ===========================\nFAILED tests/test_feature_click_choice_suggest_closest.py::test_choice_suggest_single_match\nFAILED tests/test_feature_click_choice_suggest_closest.py::test_choice_suggest_multiple_matches\nFAILED tests/test_feature_click_choice_suggest_closest.py::test_choice_suggest_case_insensitive_preserves_original_case\nFAILED tests/test_feature_click_choice_suggest_closest.py::test_choice_suggest_disabled_by_default_and_no_match\n4 failed, 1 passed in 0.38s"
+    },
+    {
+      "mutant_id": "M4",
+      "file_path": "src/click/types.py",
+      "mutation_type": "boolean_flip",
+      "description": "Line 249: flipped boolean constant True -> False",
+      "killed": false,
+      "test_output": ".....                                                                    [100%]\n5 passed in 0.12s"
+    },
+    {
+      "mutant_id": "M5",
+      "file_path": "src/click/types.py",
+      "mutation_type": "boolean_flip",
+      "description": "Line 250: flipped boolean constant False -> True",
+      "killed": true,
+      "test_output": "...F.                                                                    [100%]\n================================== FAILURES ===================================\n____________ test_choice_suggest_disabled_by_default_and_no_match _____________\ntests\\test_feature_click_choice_suggest_closest.py:47: in test_choice_suggest_disabled_by_default_and_no_match\n    assert \"Did you mean\" not in exc_info.value.message\nE   assert 'Did you mean' not in \"'alpa' is n...ean 'alpha'?\"\nE     \nE     'Did you mean' is contained here:\nE       'alpa' is not one of 'alpha', 'beta'. Did you mean 'alpha'?\nE     ?                                       ++++++++++++\n=========================== short test summary info ===========================\nFAILED tests/test_feature_click_choice_suggest_closest.py::test_choice_suggest_disabled_by_default_and_no_match\n1 failed, 4 passed in 0.38s"
+    }
+  ]
+}

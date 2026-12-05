@@ -1,0 +1,50 @@
+{
+  "task_slug": "click-group-command-aliases",
+  "total_mutants": 5,
+  "killed_mutants": 5,
+  "survived_mutants": 0,
+  "kill_rate": 1.0,
+  "passed": true,
+  "cases": [
+    {
+      "mutant_id": "M1",
+      "file_path": "src/click/core.py",
+      "mutation_type": "condition_negation",
+      "description": "Line 1858: negated `if` branch condition",
+      "killed": true,
+      "test_output": "FFF                                                                      [100%]\n================================== FAILURES ===================================\n_______________ test_group_command_aliases_invocation_and_help ________________\ntests\\test_feature_click_group_command_aliases.py:10: in test_group_command_aliases_invocation_and_help\n    @cli.command(aliases=[\"d\", \"dep\"])\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc\\click\\core.py:1426: in decorator\n    self.add_command(cmd, aliases=aliases)\nsrc\\click\\core.py:1370: in add_command\n    raise ValueError(f'Command name {name!r} conflicts with an existing alias.')\nE   ValueError: Command name 'deploy' conflicts with an existing alias.\n_____________ test_group_nested_subgroup_aliases_and_add_command ______________\ntests\\test_feature_click_group_command_aliases.py:37: in test_group_nested_subgroup_aliases_and_add_command\n    @root.group(aliases=[\"db\"])\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc\\click\\core.py:1470: in decorator\n    self.add_command(cmd, aliases=aliases)\nsrc\\click\\core.py:1370: in add_command\n    raise ValueError(f'Command name {name!r} conflicts with an existing alias.')\nE   ValueError: Command name 'database' conflicts with an existing alias.\n________________ test_group_alias_collisions_raise_value_error ________________\ntests\\test_feature_click_group_command_aliases.py:66: in test_group_alias_collisions_raise_value_error\n    @cli.command(aliases=[\"b\"])\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc\\click\\core.py:1426: in decorator\n    self.add_command(cmd, aliases=aliases)\nsrc\\click\\core.py:1370: in add_command\n    raise ValueError(f'Command name {name!r} conflicts with an existing alias.')\nE   ValueError: Command name 'build' conflicts with an existing alias.\n=========================== short test summary info ===========================\nFAILED tests/test_feature_click_group_command_aliases.py::test_group_command_aliases_invocation_and_help\nFAILED tests/test_feature_click_group_command_aliases.py::test_group_nested_subgroup_aliases_and_add_command\nFAILED tests/test_feature_click_group_command_aliases.py::test_group_alias_collisions_raise_value_error\n3 failed in 0.65s"
+    },
+    {
+      "mutant_id": "M2",
+      "file_path": "src/click/core.py",
+      "mutation_type": "condition_negation",
+      "description": "Line 1865: negated `if` branch condition",
+      "killed": true,
+      "test_output": "FFF                                                                      [100%]\n================================== FAILURES ===================================\n_______________ test_group_command_aliases_invocation_and_help ________________\ntests\\test_feature_click_group_command_aliases.py:23: in test_group_command_aliases_invocation_and_help\n    assert res.exit_code == 0\nE   assert 2 == 0\nE    +  where 2 = <Result SystemExit(2)>.exit_code\n_____________ test_group_nested_subgroup_aliases_and_add_command ______________\ntests\\test_feature_click_group_command_aliases.py:53: in test_group_nested_subgroup_aliases_and_add_command\n    assert res1.exit_code == 0\nE   assert 2 == 0\nE    +  where 2 = <Result SystemExit(2)>.exit_code\n________________ test_group_alias_collisions_raise_value_error ________________\ntests\\test_feature_click_group_command_aliases.py:74: in test_group_alias_collisions_raise_value_error\n    with pytest.raises(ValueError):\n         ^^^^^^^^^^^^^^^^^^^^^^^^^\nE   Failed: DID NOT RAISE ValueError\n=========================== short test summary info ===========================\nFAILED tests/test_feature_click_group_command_aliases.py::test_group_command_aliases_invocation_and_help\nFAILED tests/test_feature_click_group_command_aliases.py::test_group_nested_subgroup_aliases_and_add_command\nFAILED tests/test_feature_click_group_command_aliases.py::test_group_alias_collisions_raise_value_error\n3 failed in 0.38s"
+    },
+    {
+      "mutant_id": "M3",
+      "file_path": "src/click/core.py",
+      "mutation_type": "return_none",
+      "description": "Line 1996: replaced return expression with None",
+      "killed": true,
+      "test_output": "FF.                                                                      [100%]\n================================== FAILURES ===================================\n_______________ test_group_command_aliases_invocation_and_help ________________\ntests\\test_feature_click_group_command_aliases.py:23: in test_group_command_aliases_invocation_and_help\n    assert res.exit_code == 0\nE   assert 2 == 0\nE    +  where 2 = <Result SystemExit(2)>.exit_code\n_____________ test_group_nested_subgroup_aliases_and_add_command ______________\ntests\\test_feature_click_group_command_aliases.py:53: in test_group_nested_subgroup_aliases_and_add_command\n    assert res1.exit_code == 0\nE   assert 2 == 0\nE    +  where 2 = <Result SystemExit(2)>.exit_code\n=========================== short test summary info ===========================\nFAILED tests/test_feature_click_group_command_aliases.py::test_group_command_aliases_invocation_and_help\nFAILED tests/test_feature_click_group_command_aliases.py::test_group_nested_subgroup_aliases_and_add_command\n2 failed, 1 passed in 0.35s"
+    },
+    {
+      "mutant_id": "M4",
+      "file_path": "src/click/core.py",
+      "mutation_type": "condition_negation",
+      "description": "Line 2011: negated `if` branch condition",
+      "killed": true,
+      "test_output": "F..                                                                      [100%]\n================================== FAILURES ===================================\n_______________ test_group_command_aliases_invocation_and_help ________________\ntests\\test_feature_click_group_command_aliases.py:28: in test_group_command_aliases_invocation_and_help\n    assert \"deploy (d, dep)\" in help_res.output\nE   AssertionError: assert 'deploy (d, dep)' in 'Usage: cli [OPTIONS] COMMAND [ARGS]...\\n\\nOptions:\\n  --help  Show this message and exit.\\n'\nE    +  where 'Usage: cli [OPTIONS] COMMAND [ARGS]...\\n\\nOptions:\\n  --help  Show this message and exit.\\n' = <Result okay>.output\n=========================== short test summary info ===========================\nFAILED tests/test_feature_click_group_command_aliases.py::test_group_command_aliases_invocation_and_help\n1 failed, 2 passed in 0.35s"
+    },
+    {
+      "mutant_id": "M5",
+      "file_path": "src/click/core.py",
+      "mutation_type": "boolop_flip",
+      "description": "Line 1858: swapped boolean operator and/or",
+      "killed": true,
+      "test_output": "FFF                                                                      [100%]\n================================== FAILURES ===================================\n_______________ test_group_command_aliases_invocation_and_help ________________\ntests\\test_feature_click_group_command_aliases.py:10: in test_group_command_aliases_invocation_and_help\n    @cli.command(aliases=[\"d\", \"dep\"])\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc\\click\\core.py:1426: in decorator\n    self.add_command(cmd, aliases=aliases)\nsrc\\click\\core.py:1369: in add_command\n    if name in self._aliases or self._aliases[name] != name:\n                                ^^^^^^^^^^^^^^^^^^^\nE   KeyError: 'deploy'\n_____________ test_group_nested_subgroup_aliases_and_add_command ______________\ntests\\test_feature_click_group_command_aliases.py:37: in test_group_nested_subgroup_aliases_and_add_command\n    @root.group(aliases=[\"db\"])\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc\\click\\core.py:1470: in decorator\n    self.add_command(cmd, aliases=aliases)\nsrc\\click\\core.py:1369: in add_command\n    if name in self._aliases or self._aliases[name] != name:\n                                ^^^^^^^^^^^^^^^^^^^\nE   KeyError: 'database'\n________________ test_group_alias_collisions_raise_value_error ________________\ntests\\test_feature_click_group_command_aliases.py:66: in test_group_alias_collisions_raise_value_error\n    @cli.command(aliases=[\"b\"])\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc\\click\\core.py:1426: in decorator\n    self.add_command(cmd, aliases=aliases)\nsrc\\click\\core.py:1369: in add_command\n    if name in self._aliases or self._aliases[name] != name:\n                                ^^^^^^^^^^^^^^^^^^^\nE   KeyError: 'build'\n=========================== short test summary info ===========================\nFAILED tests/test_feature_click_group_command_aliases.py::test_group_command_aliases_invocation_and_help\nFAILED tests/test_feature_click_group_command_aliases.py::test_group_nested_subgroup_aliases_and_add_command\nFAILED tests/test_feature_click_group_command_aliases.py::test_group_alias_collisions_raise_value_error\n3 failed in 0.60s"
+    }
+  ]
+}
